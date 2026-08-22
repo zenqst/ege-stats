@@ -140,6 +140,19 @@
   #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99;max-width:90vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  .settings-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;max-width:860px;margin:0 auto}
+  .settings-card h2{font-size:20px;font-weight:800;margin-bottom:20px}
+  .subject-row{display:grid;grid-template-columns:140px 1fr 70px 80px 100px 36px;gap:10px;align-items:center;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .subject-row input[type="text"],.subject-row input[type="number"]{font-family:inherit;font-size:13px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;outline:none;background:#fff}
+  .subject-row input[type="text"]:focus,.subject-row input[type="number"]:focus{border-color:var(--ink)}
+  .subject-row input[type="color"]{width:100%;height:36px;border:none;background:none;cursor:pointer}
+  .subject-row label{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+  .subject-row .del-btn{border:none;background:var(--soft);color:var(--muted);width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:15px;line-height:1;transition:background .15s,color .15s}
+  .subject-row .del-btn:hover{background:#FBE3E3;color:#D64545}
+  .add-subject-btn{margin-top:8px}
+  .settings-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+
+  @media (max-width:900px){.subject-row{grid-template-columns:1fr 1fr}.subject-row input[type="color"]{width:60px}}
   @media (max-width:900px){.summary-grid{grid-template-columns:repeat(2,1fr)}.cat-grid{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
   @media (max-width:640px){main{padding:20px 14px 40px}.connect-card{padding:28px 20px}.form-grid{grid-template-columns:1fr}.summary-grid,.cat-grid{grid-template-columns:1fr}.toolbar{flex-direction:column;align-items:stretch}.load-status{margin-left:0}header{padding:0 14px}.user-info{display:none}}
 </style>
@@ -157,6 +170,7 @@
       <div class="avatar" id="userAvatar"></div>
       <div class="user-info"><div class="user-name" id="userName"></div><div class="user-email" id="userEmail"></div></div>
     </div>
+    <button class="btn ghost small hidden" id="settingsBtn" type="button">⚙️ Настройки</button>
     <button class="btn ghost small hidden" id="signOutBtn" type="button">Выйти</button>
   </div>
 </header>
@@ -249,6 +263,43 @@
       <div class="big">🗓️</div>
       <h3>Прошедших событий пока нет</h3>
       <p>В выбранном календаре не найдено завершённых событий. Проверьте, что события имеют префиксы «Русский:», «Профмат:» или «Инфа:/Информатика:» и уже завершились.</p>
+    </div>
+  </section>
+
+  <!-- ======== SETTINGS ======== -->
+  <section id="settingsView" class="hidden">
+    <div class="settings-card">
+      <h2>Настройки предметов</h2>
+      <p class="lead" style="color:var(--muted);font-size:14px;line-height:1.6;margin-top:-12px;margin-bottom:18px">
+        Задайте предметы, по которым считаете время. События распределяются по первому совпавшему префиксу в названии.
+      </p>
+      <div id="subjectsList"></div>
+      <button class="btn ghost small add-subject-btn" id="addSubjectBtn" type="button">+ Добавить предмет</button>
+
+      <h2 style="margin-top:32px">Общие настройки</h2>
+      <div class="form-grid" style="margin-top:14px">
+        <div>
+          <label class="field-label" for="weekStartSelect">Неделя начинается с</label>
+          <select class="input" id="weekStartSelect">
+            <option value="1">Понедельника</option>
+            <option value="6">Субботы</option>
+            <option value="0">Воскресенья</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="dashboardWeeksInput">Недель на дашборде</label>
+          <input class="input" id="dashboardWeeksInput" type="number" min="2" max="24">
+        </div>
+        <div>
+          <label class="field-label" for="eventsLimitInput">Событий в списке</label>
+          <input class="input" id="eventsLimitInput" type="number" min="10" max="1000">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn ghost" id="resetSettingsBtn" type="button">Сбросить</button>
+        <button class="btn" id="closeSettingsBtn" type="button">Готово</button>
+      </div>
     </div>
   </section>
 
