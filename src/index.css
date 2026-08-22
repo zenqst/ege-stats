@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --ink: #181a20;
+  --muted: #6f7787;
+  --line: #e7e9f2;
+  --soft: #f1f3f9;
+  --rus: #f0534f;
+  --mat: #2d6cdf;
+  --inf: #17b26a;
+  --oth: #9aa2b1;
+  --warn: #fff3d6;
+  --warn-ink: #8a6d1a;
+  --radius: 16px;
+
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+button {
+  font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Spinner */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+  display: inline-block;
+  vertical-align: -3px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border-2 border-[var(--ink)] bg-[var(--ink)] text-white transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-55 disabled:cursor-not-allowed disabled:transform-none;
+  }
+  .btn.ghost {
+    @apply bg-transparent text-[var(--ink)] hover:bg-[var(--soft)];
+  }
+  .btn.small {
+    @apply px-3.5 py-2 text-xs rounded-lg;
+  }
+  .input {
+    @apply w-full text-sm text-[var(--ink)] border-2 border-[var(--line)] rounded-xl bg-white px-4 py-2.5 outline-none transition focus:border-[var(--ink)];
+  }
+  .card {
+    @apply bg-white border border-[var(--line)] rounded-2xl p-6;
+  }
+  .status-chip {
+    @apply inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--soft)] text-[var(--muted)];
+  }
+  .status-chip .sdot {
+    @apply w-[7px] h-[7px] rounded-full bg-[#c4cad6];
+  }
+  .status-chip.on {
+    @apply bg-[#e7f7ef] text-[#0f7a4a];
+  }
+  .status-chip.on .sdot {
+    @apply bg-[var(--inf)];
+  }
+  .status-chip.demo {
+    @apply bg-[var(--warn)] text-[var(--warn-ink)];
+  }
+  .status-chip.demo .sdot {
+    @apply bg-[#e5b93c];
+  }
+}
