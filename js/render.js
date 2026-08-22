@@ -139,12 +139,12 @@ export function renderAll(stats,parsed){
   const leaderLabel = leader ? esc(leader.name) : '—';
   const leaderColor = leader ? esc(leader.color) : 'var(--muted)';
   $('highlights').innerHTML=`
-    <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">Период</span><b>${period}</b></div>
-    <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">Лидирует</span><b style="color:${leaderColor}">${leaderLabel} · ${fmtDur((stats.totals[leader.id]||{h:0}).h)}</b></div>
-    <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">За последние ${state.SETTINGS.dashboardWeeks} недель</span><b>${fmtDur(last8)}</b></div>`+
+    <div class="hi-row"><span class="hi-lbl">Период</span><b>${period}</b></div>
+    <div class="hi-row"><span class="hi-lbl">Лидирует</span><b style="color:${leaderColor}">${leaderLabel} · ${fmtDur((stats.totals[leader.id]||{h:0}).h)}</b></div>
+    <div class="hi-row"><span class="hi-lbl">За последние ${state.SETTINGS.dashboardWeeks} недель</span><b>${fmtDur(last8)}</b></div>`+
     enabledSubjects.map(s=>{
       const t=stats.totals[s.id]||{h:0,n:0};
-      return `<div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted);display:flex;align-items:center;gap:7px"><span class="dot" style="background:${esc(s.color)};width:8px;height:8px"></span>${esc(s.name)}</span><b>${t.n} ${plural(t.n,'занятие','занятия','занятий')}</b></div>`;
+      return `<div class="hi-row"><span class="hi-lbl"><span class="dot" style="background:${esc(s.color)};width:8px;height:8px"></span>${esc(s.name)}</span><b>${t.n} ${plural(t.n,'занятие','занятия','занятий')}</b></div>`;
     }).join('');
   const sorted=[...parsed.events].sort((a,b)=>b.start-a.start);
   const LIMIT=state.SETTINGS.eventsLimit;
