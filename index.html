@@ -112,6 +112,7 @@
     <div id="statsArea">
       <div class="summary-grid" id="summaryGrid"></div>
       <div class="cat-grid" id="catGrid"></div>
+      <div class="note-line" id="catGridNote" style="margin-top:0"></div>
       <div class="grid-2">
         <div class="card">
           <h2>Часы по неделям <span style="font-weight:500;color:var(--muted);font-size:12px">(последние 8 недель)</span></h2>
@@ -169,6 +170,20 @@
           <input class="input" id="eventsLimitInput" type="number" min="10" max="1000">
         </div>
       </div>
+
+      <h2 style="margin-top:32px">Настройки на других устройствах</h2>
+      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:-12px;margin-bottom:14px">
+        База данных не нужна — настройки занимают килобайты. Перенесите их файлом или ссылкой.
+      </p>
+      <div class="btn-row" style="margin-top:2px">
+        <button class="btn ghost small" id="exportBtn" type="button">💾 Экспорт в файл</button>
+        <button class="btn ghost small" id="importBtn" type="button">📥 Импорт из файла</button>
+        <button class="btn ghost small" id="shareBtn" type="button">🔗 Скопировать ссылку</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" class="hidden">
+      </div>
+      <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px">
+        Файл сохраняет всё, включая секретные адреса iCal. Ссылка — только предметы и общие настройки (без секретных адресов).
+      </p>
 
       <div class="settings-actions">
         <button class="btn ghost" id="resetSettingsBtn" type="button">Сбросить</button>

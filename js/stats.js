@@ -3,6 +3,17 @@
 import { state, dFmt } from './state.js';
 import { categorize } from './settings.js';
 
+function isoWeekNumber(d){
+  const date=new Date(d.getTime());
+  date.setHours(0,0,0,0);
+  const day=(date.getDay()+6)%7;
+  date.setDate(date.getDate()-day+3);
+  const firstThursday=date.getTime();
+  date.setMonth(0,1);
+  if(date.getDay()!==4){ date.setMonth(0,1+((4-date.getDay())+7)%7); }
+  return 1+Math.round((firstThursday-date.getTime())/604800000);
+}
+
 export function buildWeeks(){
   const now=new Date();
   const shift=(now.getDay()+7-state.SETTINGS.weekStartsOn)%7;
@@ -12,8 +23,8 @@ export function buildWeeks(){
   for(let i=state.SETTINGS.dashboardWeeks-1;i>=0;i--){
     const ws=new Date(monday);ws.setDate(monday.getDate()-i*7);
     const w={start:ws.getTime(),end:ws.getTime()+7*864e5,hours:{...hours}};
-    w.label='W'+(state.SETTINGS.dashboardWeeks-i);
-    w.fullLabel=dFmt.format(new Date(w.start))+' – '+dFmt.format(new Date(w.end-864e5));
+    w.label='W'+isoWeekNumber(ws);
+    w.fullLabel='неделя '+isoWeekNumber(ws)+', '+dFmt.format(new Date(w.start))+' – '+dFmt.format(new Date(w.end-864e5));
     weeks.push(w);
   }
   return weeks;

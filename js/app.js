@@ -31,6 +31,77 @@ function toast(msg){
 window.addEventListener('error', e => console.error('[ЕГЭ-Трекер]', e.message));
 window.addEventListener('unhandledrejection', e => console.error('[ЕГЭ-Трекер]', e.reason));
 
+/* ================= перенос настроек между устройствами ================= */
+function downloadJson(name,obj){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportSettings(){
+  const data={
+    app:'ege-tracker',version:APP_VERSION,exportedAt:new Date().toISOString(),
+    settings:state.SETTINGS,
+    theme:state.theme,
+    icsCalendars:state.icsCalendars.filter(c=>c.url).map(c=>({id:c.id,name:c.name,url:c.url}))
+  };
+  downloadJson('ege-settings.json',data);
+  toast('Файл настроек скачан');
+}
+function applyImported(data,withIcs){
+  if(data.settings&&Array.isArray(data.settings.subjects)){
+    state.SETTINGS=data.settings;
+    saveSettings();
+  }
+  if(data.theme)applyTheme(data.theme);
+  if(withIcs&&Array.isArray(data.icsCalendars)){
+    state.icsCalendars=data.icsCalendars.map(c=>({...c,fileName:null,events:null,skipped:null,status:'new',error:null}));
+    saveIcsCals();
+    renderCalList();
+    if(state.icsCalendars.length){
+      Promise.all(state.icsCalendars.map(loadIcsCalendar)).then(()=>renderCalList());
+    }
+  }
+  renderSubjectsList(); fillSettingsControls();
+  if(state.mode!=='none')loadStats();
+}
+function importSettings(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||!data.settings||!Array.isArray(data.settings.subjects))throw new Error('не похоже на файл настроек');
+      applyImported(data,true);
+      toast('Настройки импортированы');
+    }catch(e){ toast('Не удалось импортировать: '+(e.message||'ошибка')); }
+  };
+  reader.readAsText(file);
+}
+function shareSettings(){
+  const data={app:'ege-tracker',settings:state.SETTINGS,theme:state.theme};
+  const url=location.origin+location.pathname+'#s='+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>toast('Ссылка с настройками скопирована'),()=>promptCopy(url));
+  }else promptCopy(url);
+}
+function promptCopy(url){ try{ window.prompt('Скопируйте ссылку и откройте её на другом устройстве:',url); }catch(e){} }
+function parseShareHash(){
+  const m=location.hash.match(/^#s=(.+)$/);
+  if(!m)return false;
+  try{
+    const data=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if(data.settings&&Array.isArray(data.settings.subjects)){
+      state.SETTINGS=data.settings;
+      saveSettings();
+    }
+    if(data.theme)state.theme=data.theme;
+    history.replaceState(null,'',location.pathname+location.search);
+    return true;
+  }catch(e){ console.warn('Плохая ссылка с настройками:',e); return false; }
+}
+
 /* ================= тема ================= */
 function applyTheme(theme){
   state.theme=theme;
@@ -300,6 +371,14 @@ manageBtn.addEventListener('click',()=>{
 refreshBtn.addEventListener('click',loadStats);
 calendarSelect.addEventListener('change',loadStats);
 signOutBtn.addEventListener('click',signOut);
+$('exportBtn').addEventListener('click',exportSettings);
+$('importBtn').addEventListener('click',()=>$('importFileInput').click());
+$('importFileInput').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];
+  importSettings(f);
+  e.target.value='';
+});
+$('shareBtn').addEventListener('click',shareSettings);
 
 /* ================= тихое восстановление сессии ================= */
 async function restoreSession(){
@@ -328,7 +407,9 @@ async function restoreSession(){
 /* ================= старт ================= */
 (async function init(){
   initSettings();
-  applyTheme(store.get('ege_theme')||'light');
+  state.theme=store.get('ege_theme')||'light';
+  parseShareHash();
+  applyTheme(state.theme);
   restoreIcsCals();
   $('appVersion').textContent=APP_VERSION;
   let storedUser=null;

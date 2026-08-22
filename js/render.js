@@ -148,6 +148,18 @@ export function fillSettingsControls(){
   $('eventsLimitInput').value=state.SETTINGS.eventsLimit;
 }
 
+function bestCols(n,width){
+  const maxCols=Math.max(1,Math.min(4,Math.floor((width+10)/210)));
+  if(n<=maxCols)return n||1;
+  let best=2,bestEmpty=Infinity;
+  for(let c=maxCols;c>=2;c--){
+    const rem=n%c;
+    const empty=rem===0?0:c-rem;
+    if(empty<bestEmpty){ bestEmpty=empty; best=c; }
+  }
+  return best;
+}
+
 export function renderAll(stats,parsed){
   const empty=stats.count===0;
   $('statsArea').classList.toggle('hidden',empty);
@@ -170,6 +182,13 @@ export function renderAll(stats,parsed){
       <div class="cat-share" title="Доля предмета в общем времени занятий">${share}% от общего времени</div>
     </div>`;
   }).join('');
+  if(window.matchMedia('(min-width:640px)').matches){
+    const cols=bestCols(enabledSubjects.length,$('catGrid').clientWidth);
+    $('catGrid').style.gridTemplateColumns='repeat('+cols+',1fr)';
+  }else{
+    $('catGrid').style.gridTemplateColumns='';
+  }
+  $('catGridNote').textContent='ℹ️ Проценты — доля предмета в общем времени всех занятий за период.';
   const leader=(enabledSubjects.length?enabledSubjects:state.SETTINGS.subjects).reduce((a,b)=>(stats.totals[b.id]||{h:0}).h>(stats.totals[a.id]||{h:0}).h?b:a,state.SETTINGS.subjects[0]);
   const period=stats.first?`${dFmt.format(new Date(stats.first.start))} — ${dFmt.format(new Date())}`:'—';
   const last8=stats.weeks.reduce((s,w)=>s+state.SETTINGS.subjects.filter(s=>s.enabled).reduce((x,k)=>x+(w.hours[k.id]||0),0),0);
