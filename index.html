@@ -382,7 +382,7 @@
     do{
       const p=new URLSearchParams({maxResults:'250'});
       if(pageToken)p.set('pageToken',pageToken);
-      const d=await apiFetch(`${API}/users/calendarList?`+p);
+      const d=await apiFetch(`${API}/users/me/calendarList?`+p);
       out.push(...(d.items||[]));
       pageToken=d.nextPageToken;
     }while(pageToken);
