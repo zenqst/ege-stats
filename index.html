@@ -951,11 +951,11 @@
     $('statsArea').classList.toggle('hidden',empty);
     $('emptyState').classList.toggle('hidden',!empty);
     if(empty)return;
+    const lastSubj=stats.last?(SETTINGS.subjects.find(s=>s.id===stats.last.subjectId)||SETTINGS.subjects[SETTINGS.subjects.length-1]):null;
     $('summaryGrid').innerHTML=`
       <div class="sum-card"><div class="sum-label">Всего времени</div><div class="sum-value">${fmtDur(stats.totalH)}</div><div class="sum-sub">за всё время</div></div>
       <div class="sum-card"><div class="sum-label">Событий прошло</div><div class="sum-value">${stats.count}</div><div class="sum-sub">${plural(stats.count,'событие','события','событий')}</div></div>
       <div class="sum-card"><div class="sum-label">Средняя сессия</div><div class="sum-value">${fmtDur(stats.avg)}</div><div class="sum-sub">на одно занятие</div></div>
-      const lastSubj = stats.last ? (SETTINGS.subjects.find(s=>s.id===stats.last.subjectId) || SETTINGS.subjects[SETTINGS.subjects.length-1]) : null;
       <div class="sum-card"><div class="sum-label">Последнее занятие</div><div class="sum-value" style="font-size:20px">${stats.last ? dtFmt.format(new Date(stats.last.end)) : '—'}</div><div class="sum-sub">${lastSubj ? esc(lastSubj.name) : ''}</div></div>`;
     const enabledSubjects = SETTINGS.subjects.filter(s=>s.enabled);
     $('catGrid').innerHTML=enabledSubjects.map(s=>{
