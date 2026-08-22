@@ -33,10 +33,16 @@ export function requestToken(interactive){
     const client=google.accounts.oauth2.initTokenClient({
       client_id:getClientId(),
       scope:SCOPE,
-      callback:r=>{ if(settled)return; settled=true; (r&&r.access_token)?resolve(r.access_token):reject(r||new Error('нет токена')); },
+      callback:r=>{
+        if(settled)return; settled=true;
+        if(r&&r.access_token){
+          try{ store.set('ege_access_token_exp',String(Date.now()+((r.expires_in||3600)*1000))); }catch(e){}
+          resolve(r.access_token);
+        }else reject(r||new Error('нет токена'));
+      },
       error_callback:e=>{ if(!settled){settled=true;reject(e);} }
     });
-    try{ client.requestAccessToken({prompt:interactive?'consent':'none'}); }catch(e){ if(!settled){settled=true;reject(e);} }
+    try{ client.requestAccessToken({prompt:interactive?'consent':''}); }catch(e){ if(!settled){settled=true;reject(e);} }
   });
 }
 async function apiFetch(url){

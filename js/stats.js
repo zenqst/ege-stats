@@ -12,7 +12,8 @@ export function buildWeeks(){
   for(let i=state.SETTINGS.dashboardWeeks-1;i>=0;i--){
     const ws=new Date(monday);ws.setDate(monday.getDate()-i*7);
     const w={start:ws.getTime(),end:ws.getTime()+7*864e5,hours:{...hours}};
-    w.label=dFmt.format(new Date(w.start))+' – '+dFmt.format(new Date(w.end-864e5));
+    w.label='W'+(state.SETTINGS.dashboardWeeks-i);
+    w.fullLabel=dFmt.format(new Date(w.start))+' – '+dFmt.format(new Date(w.end-864e5));
     weeks.push(w);
   }
   return weeks;

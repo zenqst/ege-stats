@@ -94,6 +94,11 @@ export function buildSelector(prefer){
 
 const PRESET_COLORS=['#F0534F','#2D6CDF','#17B26A','#E5A50A','#8A5CF6','#12B5CB','#F97316','#EC4899','#14B8A6','#6366F1','#A855F7','#84CC16'];
 const CAL_COLOR_NAMES={1:'Лаванда',2:'Шалфей',3:'Виноград',4:'Фламинго',5:'Банан',6:'Мандарин',7:'Павлин',8:'Графит',9:'Голубика',10:'Василёк',11:'Томат'};
+export function matchHint(m){
+  if(m==='contains')return {ph:'слово1:, слово2:',tt:'Слова/фразы через запятую'};
+  if(m==='regex')return {ph:'regex1, regex2',tt:'Регулярные выражения через запятую'};
+  return {ph:'префикс1:, префикс2:',tt:'Префиксы через запятую'};
+}
 
 export function renderSubjectsList(){
   const list=$('subjectsList');
@@ -102,6 +107,7 @@ export function renderSubjectsList(){
               ...(state.icsCalendars||[]).map(c=>({id:c.id,name:c.name}))];
   list.innerHTML=state.SETTINGS.subjects.map((s,i)=>{
     const modeOpt=['prefix','contains','regex'].map(m=>`<option value="${m}" ${s.match===m?'selected':''}>${m==='prefix'?'префикс':m==='contains'?'содержит':'regex'}</option>`).join('');
+    const hint=matchHint(s.match);
     const swatches=colors?Object.entries(colors).map(([id,c])=>{
       const picked=(s.calendarColors||[]).includes(id);
       const nm=CAL_COLOR_NAMES[id]||('цвет '+id);
@@ -111,11 +117,13 @@ export function renderSubjectsList(){
       const picked=(s.calendarIds||[]).includes(c.id);
       return `<button type="button" class="calpick ${picked?'on':''}" data-cal="${esc(c.id)}" title="${esc(c.name)}">${esc(c.name)}</button>`;
     }).join(''):'<span class="calpick-note">Календари появятся после подключения</span>';
-    const presets=PRESET_COLORS.map(c=>`<button type="button" class="csw" data-hex="${c}" style="background:${c}" title="${c}"></button>`).join('');
+    const extraColors=colors?Object.values(colors).map(c=>c.background):[];
+    const allPresets=[...new Set([...PRESET_COLORS,...extraColors])];
+    const presets=allPresets.map(c=>`<button type="button" class="csw" data-hex="${c}" style="background:${c}" title="${c}"></button>`).join('');
     return `
       <div class="subject-row" data-idx="${i}">
         <input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета">
-        <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="префикс1:, префикс2:" title="Префиксы через запятую">
+        <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="${hint.ph}" title="${hint.tt}">
         <select class="match-sel" data-field="match" title="Как сопоставлять префиксы">${modeOpt}</select>
         <div class="cbtn">
           <button type="button" class="color-btn" style="background:${esc(s.color)}" title="Цвет предмета"></button>
@@ -159,7 +167,7 @@ export function renderAll(stats,parsed){
       <div class="cat-top"><span class="dot" style="background:${esc(s.color)}"></span><span class="cat-name">${esc(s.name)}</span><span class="cat-count">${t.n} соб.</span></div>
       <div class="cat-hours">${fmtDur(t.h)}</div>
       <div class="cat-bar"><i style="width:${share}%;background:${esc(s.color)}"></i></div>
-      <div class="cat-share">${share}% всего времени</div>
+      <div class="cat-share" title="Доля предмета в общем времени занятий">${share}% от общего времени</div>
     </div>`;
   }).join('');
   const leader=(enabledSubjects.length?enabledSubjects:state.SETTINGS.subjects).reduce((a,b)=>(stats.totals[b.id]||{h:0}).h>(stats.totals[a.id]||{h:0}).h?b:a,state.SETTINGS.subjects[0]);
@@ -216,7 +224,7 @@ function heatTitle(dayIndex,hours){
 export function renderStreak(events){
   const s=computeStreaks(events);
   const cells=heatmapCells(events,17);
-  const cellHtml=cells.map(c=>`<i class="heat" style="background:${heatColor(c.hours)}" title="${esc(heatTitle(c.dayIndex,c.hours))}"></i>`).join('');
+  const cellHtml=cells.map(c=>`<i class="heat" style="background:${heatColor(c.hours)}" data-tip="${esc(heatTitle(c.dayIndex,c.hours))}"></i>`).join('');
   $('streakCard').innerHTML=`
     <h2>Стрик</h2>
     <div class="streak-stats">
@@ -224,8 +232,22 @@ export function renderStreak(events){
       <div class="streak-stat"><b>${s.longest}</b><span>максимум</span></div>
       <div class="streak-stat"><b>${s.activeDays}</b><span>дней занятий</span></div>
     </div>
-    <div class="heatmap">${cellHtml}</div>
-    <div class="heat-legend"><span></span><span></span><span></span><span></span><span></span></div>`;
+    <div class="heatmap" id="heatmap">${cellHtml}</div>
+    <div class="heat-legend"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="hm-tip hidden" id="hmTip"></div>`;
+  const hm=$('heatmap'),tip=$('hmTip');
+  const show=e=>{
+    const cell=e.target.closest('.heat');
+    if(cell){ tip.textContent=cell.dataset.tip; tip.classList.remove('hidden'); }
+  };
+  hm.addEventListener('mouseover',show);
+  hm.addEventListener('mousemove',e=>{
+    tip.style.left=(e.clientX+12)+'px';
+    tip.style.top=(e.clientY+14)+'px';
+  });
+  hm.addEventListener('mouseout',e=>{ if(!e.target.closest('.heat'))tip.classList.add('hidden'); });
+  hm.addEventListener('touchstart',show);
+  hm.addEventListener('touchend',()=>setTimeout(()=>tip.classList.add('hidden'),1500));
 }
 export function renderWeekdays(events){
   const rows=weekdayStats(events);
@@ -263,7 +285,8 @@ export function renderChart(stats){
         responsive:true,maintainAspectRatio:false,
         plugins:{
           legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxHeight:6,padding:16,color:tv.muted,font:{family:'Inter',size:12,weight:'600'}}},
-          tooltip:{backgroundColor:tv.card,cornerRadius:10,padding:12,titleColor:tv.ink,bodyColor:tv.ink,titleFont:{family:'Inter'},bodyFont:{family:'Inter'},callbacks:{label:c=>` ${c.dataset.label}: ${fmtDur(c.parsed.y)}`}}
+          tooltip:{backgroundColor:tv.card,cornerRadius:10,padding:12,titleColor:tv.ink,bodyColor:tv.ink,titleFont:{family:'Inter'},bodyFont:{family:'Inter'},
+            callbacks:{title:c=>{const it=c&&c[0];const w=it?stats.weeks[it.dataIndex]:null;return w?w.fullLabel:'';},label:cv=>` ${cv.dataset.label}: ${fmtDur(cv.parsed.y)}`}}
         },
         scales:{
           x:{stacked:true,grid:{display:false},ticks:{color:tv.muted,font:{family:'Inter',size:10},maxRotation:0,autoSkip:false}},

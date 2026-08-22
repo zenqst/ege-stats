@@ -10,7 +10,7 @@ import {
 } from './calendar.js';
 import {
   setLoading, showView, updateHeader, renderUser, renderCalList, buildSelector,
-  renderSubjectsList, fillSettingsControls, renderAll
+  renderSubjectsList, fillSettingsControls, renderAll, matchHint
 } from './render.js';
 
 /* ================= элементы ================= */
@@ -174,7 +174,7 @@ function signOut(){
   try{ if(state.accessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(state.accessToken,()=>{}); }catch(e){}
   state.accessToken=null;state.googleConnected=false;state.googleCalendars=[];
   state.lastUser=null;
-  store.del('ege_access_token');store.del('ege_user');
+  store.del('ege_access_token');store.del('ege_access_token_exp');store.del('ege_user');
   if(state.icsCalendars.some(c=>c.status==='ready')){enterApp();}
   else{state.mode='none';showView('setup');}
   updateHeader();
@@ -185,6 +185,11 @@ function signOut(){
 function bindSettingsEvents(){
   $('subjectsList').addEventListener('input',e=>{
     const row=e.target.closest('.subject-row'); if(!row) return;
+    if(e.target.matches('.match-sel')){
+      const h=matchHint(e.target.value);
+      const pi=row.querySelector('[data-field="prefixes"]');
+      if(pi){ pi.placeholder=h.ph; pi.title=h.tt; }
+    }
     gatherSubjectsFromUI();
     saveSettings();
   });
@@ -297,21 +302,16 @@ calendarSelect.addEventListener('change',loadStats);
 signOutBtn.addEventListener('click',signOut);
 
 /* ================= тихое восстановление сессии ================= */
-function waitForGsi(timeoutMs){
-  return new Promise(resolve=>{
-    if(window.google&&google.accounts&&google.accounts.oauth2){resolve(true);return;}
-    const to=setTimeout(()=>{clearInterval(iv);resolve(false);},timeoutMs||10000);
-    const iv=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.oauth2){clearTimeout(to);clearInterval(iv);resolve(true);}},200);
-  });
-}
 async function restoreSession(){
-  if(!store.get('ege_access_token'))return false;
-  if(!await waitForGsi())return false;
+  const tok=store.get('ege_access_token');
+  if(!tok)return false;
+  const exp=parseInt(store.get('ege_access_token_exp')||'0',10);
+  if(!exp||Date.now()>exp-60000)return false;
+  state.accessToken=tok;
   try{
-    state.accessToken=await requestToken(false);
-    store.set('ege_access_token',state.accessToken);
     const info=await fetchUserInfo();
-    if(info){ renderUser(info); store.set('ege_user',JSON.stringify(info)); state.lastUser=null; }
+    if(!info)throw new Error('токен не действителен');
+    renderUser(info); store.set('ege_user',JSON.stringify(info)); state.lastUser=null;
     state.googleCalendars=await fetchCalendarList();
     if(!state.googleCalendars.length)throw new Error('нет календарей');
     state.calendarColors=await fetchCalendarColors();
@@ -319,7 +319,7 @@ async function restoreSession(){
     enterApp();
     return true;
   }catch(e){
-    console.warn('Сессию восстановить не удалось (это нормально — вход по клику):',e);
+    console.warn('Сессию восстановить не удалось (вход по клику):',e);
     state.accessToken=null;
     return false;
   }
