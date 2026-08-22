@@ -237,16 +237,38 @@ function queueSyncPush(){
     }
   },1500);
 }
+function waitForGsi(timeoutMs){
+  return new Promise(resolve=>{
+    if(window.google&&google.accounts&&google.accounts.oauth2){resolve(true);return;}
+    const to=setTimeout(()=>{clearInterval(iv);resolve(false);},timeoutMs||8000);
+    const iv=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.oauth2){clearTimeout(to);clearInterval(iv);resolve(true);}},200);
+  });
+}
+function withTimeout(promise,ms){
+  return new Promise((resolve,reject)=>{
+    const t=setTimeout(()=>reject(new Error('время ожидания истекло')),ms);
+    promise.then(v=>{clearTimeout(t);resolve(v);},e=>{clearTimeout(t);reject(e);});
+  });
+}
 setOnSave(()=>queueSyncPush());
 $('syncBtn').addEventListener('click',async()=>{
-  if(state.syncStatus==='scope'||!hasDriveScope()){
+  if(!state.googleConnected){
+    toast('Сначала войдите через Google — синхронизация работает через ваш аккаунт');
+    showView('setup');
+    return;
+  }
+  if(!hasDriveScope()){
+    if(!await waitForGsi()){ toast('Библиотека Google ещё не загрузилась — попробуйте ещё раз'); return; }
     signInBtn.disabled=true;
+    state.syncStatus='syncing'; renderSyncStatus();
     try{
-      state.accessToken=await requestToken(true);
+      state.accessToken=await withTimeout(requestToken(true),30000);
       store.set('ege_access_token',state.accessToken);
       await enableSync();
       updateHeader();
+      toast('Доступ к Google Диску подключён');
     }catch(err){
+      console.warn('[ЕГЭ-Трекер] sync scope:',err);
       toast(mapAuthError(err));
       state.syncStatus='scope';
     }finally{
@@ -505,7 +527,7 @@ function bindSettingsEvents(){
     if(state.mode!=='none') loadStats();
   });
   $('settingsBtn').addEventListener('click',()=>{
-    renderSubjectsList(); fillSettingsControls(); showView('settings');
+    renderSubjectsList(); fillSettingsControls(); renderSyncStatus(); showView('settings');
   });
 }
 
@@ -550,7 +572,7 @@ $('exportMenu').addEventListener('click',e=>{
 document.addEventListener('click',e=>{
   if(!e.target.closest('.export-wrap'))$('exportMenu').classList.add('hidden');
 });
-$('exportBtn').addEventListener('click',exportSettings);
+$('exportSettingsBtn').addEventListener('click',exportSettings);
 $('importBtn').addEventListener('click',()=>$('importFileInput').click());
 $('importFileInput').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];
