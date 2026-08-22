@@ -67,7 +67,8 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:32px 24px 56px}
-  footer{border-top:1px solid var(--line);padding:18px 24px;text-align:center;font-size:12px;color:var(--muted);background:var(--card)}
+  footer{border-top:1px solid var(--line);padding:18px 24px;text-align:center;font-size:12px;color:var(--muted);background:var(--card);line-height:1.8}
+  footer a{color:inherit;text-decoration:underline}
 
   .connect-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:44px;max-width:720px;margin:24px auto 0}
   .connect-card h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
@@ -181,7 +182,7 @@
   <section id="connectView">
     <div class="connect-card">
       <h1>Сколько часов вы уже подготовились?</h1>
-      <p class="lead">Сервис находит все <b>прошедшие</b> события с префиксами <b>«Русский:»</b>, <b>«Профмат:»</b>, <b>«Инфа:» / «Информатика:»</b> и считает время по каждой категории.</p>
+      <p class="lead">Сервис находит все <b>прошедшие</b> события с определёнными префиксами и считает время по каждой категории.</p>
       <div class="connect-form">
         <button class="btn-google" id="signInBtn" type="button">
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
@@ -192,12 +193,6 @@
           ⚠️ Эта среда (встроенный предпросмотр / песочница / приватный режим) блокирует хранилище, которое нужно Google для входа — поэтому кнопка выше здесь не сработает.
           <b>Варианты:</b> откройте эту страницу в обычной вкладке браузера через веб-сервер (например, <b>http://localhost:8080</b>) — и вход заработает; либо прямо здесь используйте iCal-ссылку, файл .ics или демо ниже.
         </div>
-
-        <details class="help" id="devDetails">
-          <summary>Client ID (уже вшит в код — менять не нужно)</summary>
-          <p>Client ID — статический ключ, он вставлен в константу <code>GOOGLE_CLIENT_ID</code> и в поле ниже. Чтобы вход заработал: 1) в Google Cloud Console включите <b>Google Calendar API</b>; 2) в настройках этого OAuth-клиента добавьте адрес, где открыт сайт, в <b>Authorized JavaScript origins</b> (например, <code>http://localhost:8080</code>); 3) открывайте сайт через веб-сервер, а не через file:// и не во встроенном предпросмотре.</p>
-          <input class="input" id="clientIdInput" type="text" autocomplete="off" spellcheck="false">
-        </details>
 
         <div class="divider">или без входа в Google</div>
 
@@ -262,7 +257,7 @@
     <div class="card empty-card hidden" id="emptyState">
       <div class="big">🗓️</div>
       <h3>Прошедших событий пока нет</h3>
-      <p>В выбранном календаре не найдено завершённых событий. Проверьте, что события имеют префиксы «Русский:», «Профмат:» или «Инфа:/Информатика:» и уже завершились.</p>
+      <p>В выбранном календаре не найдено завершённых событий. Проверьте, что события имеют нужные префиксы и уже завершились.</p>
     </div>
   </section>
 
@@ -305,7 +300,10 @@
 
 </main>
 
-<footer>Данные обрабатываются в вашем браузере и уходят только в Google Calendar API (чтение).</footer>
+<footer>
+  <div>Данные обрабатываются в вашем браузере и уходят только в Google Calendar API (чтение).</div>
+  <div>Версия <span id="appVersion"></span> · Powered by <a href="https://zenqst.tech" target="_blank" rel="noopener noreferrer">zenqst.tech</a></div>
+</footer>
 <div id="toast"></div>
 
 <script>
@@ -334,6 +332,7 @@
   const GOOGLE_CLIENT_ID = '791069531610-v4fuv772sld5q48kigj5p3i3ec09n1v1.apps.googleusercontent.com';
 
   const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly openid email profile';
+  const APP_VERSION = '1.1.0';
   const API = 'https://www.googleapis.com/calendar/v3';
   const DEFAULT_SUBJECTS = [
     { id:'rus', name:'Русский', prefixes:['русский:'], color:'#F0534F', goalHoursPerWeek:7, enabled:true },
@@ -422,11 +421,7 @@
   }
 
   /* ================= GOOGLE OAuth ================= */
-  function getClientId(){ return (store.get('ege_client_id_override') || GOOGLE_CLIENT_ID || '').trim(); }
-  function clientIdConfigured(){
-    const c = getClientId();
-    return c.length>0 && !/ВАШ|YOUR|…/.test(c) && /\.apps\.googleusercontent\.com$/.test(c);
-  }
+  function getClientId(){ return (GOOGLE_CLIENT_ID||'').trim(); }
   function requestToken(interactive){
     return new Promise((resolve,reject)=>{
       if(!window.google||!google.accounts||!google.accounts.oauth2){ reject(new Error('Библиотека Google ещё не загрузилась — подождите пару секунд и нажмите снова')); return; }
@@ -495,7 +490,7 @@
       if(isNaN(sMs)||isNaN(eMs)||eMs<=sMs){skippedBad++;continue;}
       if(eMs>now){skippedOngoing++;continue;}
       const summary=(ev.summary||'').trim()||'(без названия)';
-      events.push({summary,start:sMs,end:eMs,hours:(eMs-sMs)/36e5,cat:categorize(summary)});
+      events.push({summary,start:sMs,end:eMs,hours:(eMs-sMs)/36e5,subjectId:categorize(summary)});
     }
     events.sort((a,b)=>a.start-b.start);
     return {events,skippedAllDay,skippedOngoing,skippedBad};
@@ -658,7 +653,7 @@
       const summary=unescapeIcs((getV(ev,'SUMMARY')||{}).value||'').trim()||'(без названия)';
       for(const o of occs){
         if(o.end>now)continue;
-        events.push({summary,start:o.start,end:o.end,hours:(o.end-o.start)/36e5,cat:categorize(summary)});
+        events.push({summary,start:o.start,end:o.end,hours:(o.end-o.start)/36e5,subjectId:categorize(summary)});
       }
     }
     events.sort((a,b)=>a.start-b.start);
@@ -691,7 +686,7 @@
         const topic=topics[cat][Math.floor(rnd()*topics[cat].length)];
         const prefix=cat==='rus'?'Русский':cat==='mat'?'Профмат':cat==='inf'?(rnd()<0.5?'Инфа':'Информатика'):'';
         const summary=prefix?`${prefix}: ${topic}`:topic;
-        events.push({summary,start:s,end:e,hours:(e-s)/36e5,cat:categorize(summary)});
+        events.push({summary,start:s,end:e,hours:(e-s)/36e5,subjectId:categorize(summary)});
       }
     }
     events.sort((a,b)=>a.start-b.start);
@@ -703,10 +698,11 @@
     const now=new Date();
     const shift=(now.getDay()+7-SETTINGS.weekStartsOn)%7;
     const monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-shift);
+    const hours={};SETTINGS.subjects.forEach(s=>hours[s.id]=0);
     const weeks=[];
     for(let i=SETTINGS.dashboardWeeks-1;i>=0;i--){
       const ws=new Date(monday);ws.setDate(monday.getDate()-i*7);
-      const w={start:ws.getTime(),end:ws.getTime()+7*864e5,hours:{rus:0,mat:0,inf:0,other:0}};
+      const w={start:ws.getTime(),end:ws.getTime()+7*864e5,hours:{...hours}};
       w.label=dFmt.format(new Date(w.start))+' – '+dFmt.format(new Date(w.end-864e5));
       weeks.push(w);
     }
@@ -825,7 +821,7 @@
   let chartInstance=null;
 
   const connectView=$('connectView'),appView=$('appView'),settingsView=$('settingsView');
-  const signInBtn=$('signInBtn'),signInLabel=$('signInLabel'),clientIdInput=$('clientIdInput'),devDetails=$('devDetails'),envWarn=$('envWarn');
+  const signInBtn=$('signInBtn'),signInLabel=$('signInLabel'),envWarn=$('envWarn');
   const calNameInput=$('calNameInput'),calUrlInput=$('calUrlInput'),addCalBtn=$('addCalBtn'),fileBtn=$('fileBtn'),icsFileInput=$('icsFileInput');
   const calList=$('calList'),openStatsBtn=$('openStatsBtn'),demoBtn=$('demoBtn');
   const calendarSelect=$('calendarSelect'),refreshBtn=$('refreshBtn'),manageBtn=$('manageBtn'),loadStatus=$('loadStatus');
@@ -1008,6 +1004,7 @@
     if(!window.Chart)return;
     try{
       if(chartInstance)chartInstance.destroy();
+      const enabledSubjects=SETTINGS.subjects.filter(s=>s.enabled);
       chartInstance=new Chart($('weekChart').getContext('2d'),{
         type:'bar',
         data:{
@@ -1106,12 +1103,6 @@
   }
   async function signInWithGoogle(){
     if(googleConnected){enterApp();return;}
-    if(!clientIdConfigured()){
-      devDetails.open=true;
-      clientIdInput.focus();
-      toast('Client ID не найден — вставьте его в поле и сохраните');
-      return;
-    }
     signInBtn.disabled=true;
     signInLabel.textContent='Проверяем среду…';
     try{
@@ -1125,7 +1116,7 @@
       try{ accessToken=await requestToken(false); }catch(e){ accessToken=await requestToken(true); }
       store.set('ege_access_token',accessToken);
       const info=await fetchUserInfo();
-      if(info)renderUser(info);
+      if(info){renderUser(info);store.set('ege_user',JSON.stringify(info));}
       googleCalendars=await fetchCalendarList();
       if(!googleCalendars.length)throw new Error('В аккаунте нет доступных календарей');
       googleConnected=true;
@@ -1144,6 +1135,7 @@
   function signOut(){
     try{ if(accessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(accessToken,()=>{}); }catch(e){}
     accessToken=null;googleConnected=false;googleCalendars=[];
+    store.del('ege_access_token');store.del('ege_user');
     if(icsCalendars.some(c=>c.status==='ready')){enterApp();}
     else{mode='none';showView('setup');}
     updateHeader();
@@ -1156,13 +1148,39 @@
     updateHeader();
     loadStats();
   }
+  function waitForGsi(timeoutMs){
+    return new Promise(resolve=>{
+      if(window.google&&google.accounts&&google.accounts.oauth2){resolve(true);return;}
+      const to=setTimeout(()=>{clearInterval(iv);resolve(false);},timeoutMs||10000);
+      const iv=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.oauth2){clearTimeout(to);clearInterval(iv);resolve(true);}},200);
+    });
+  }
+  async function restoreSession(){
+    if(!store.get('ege_access_token'))return false;
+    if(!await waitForGsi())return false;
+    try{
+      accessToken=await requestToken(false);
+      store.set('ege_access_token',accessToken);
+      let info=await fetchUserInfo();
+      if(info)store.set('ege_user',JSON.stringify(info));
+      else{ try{ info=JSON.parse(store.get('ege_user')||'null'); }catch(e){ info=null; } }
+      if(info)renderUser(info);
+      googleCalendars=await fetchCalendarList();
+      if(!googleCalendars.length)throw new Error('нет календарей');
+      googleConnected=true;
+      enterApp();
+      toast('Сессия восстановлена');
+      return true;
+    }catch(e){
+      console.warn('Не удалось восстановить сессию:',e);
+      accessToken=null;googleConnected=false;
+      store.del('ege_access_token');
+      return false;
+    }
+  }
 
   /* ================= обработчики ================= */
   signInBtn.addEventListener('click',signInWithGoogle);
-  clientIdInput.addEventListener('change',()=>{
-    const v=clientIdInput.value.trim();
-    if(v)store.set('ege_client_id_override',v);else store.del('ege_client_id_override');
-  });
   addCalBtn.addEventListener('click',addByUrl);
   calUrlInput.addEventListener('keydown',e=>{if(e.key==='Enter')addByUrl();});
   fileBtn.addEventListener('click',()=>icsFileInput.click());
@@ -1180,8 +1198,8 @@
 
   /* ================= старт ================= */
   (async function init(){
-    clientIdInput.value=getClientId();
     restoreIcsCals();
+    $('appVersion').textContent=APP_VERSION;
     renderCalList();
     if(icsCalendars.length){
       await Promise.all(icsCalendars.map(loadIcsCalendar));
@@ -1194,6 +1212,7 @@
     if(!ok)envWarn.classList.remove('hidden');
     updateHeader();
     showView('setup');
+    await restoreSession();
     console.log('✓ ЕГЭ-Трекер готов: OAuth Google + iCal + демо + настройки');
   })();
 })();
