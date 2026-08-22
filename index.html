@@ -713,15 +713,19 @@
     return weeks;
   }
   function computeStats(events){
-    const totals={};CAT_ORDER.forEach(k=>totals[k]={h:0,n:0});
+    const totals={};
+    SETTINGS.subjects.forEach(s=>totals[s.id]={h:0,n:0});
     let totalH=0,last=null;
     const weeks=buildWeeks(),weekMs=7*864e5;
     for(const ev of events){
-      totals[ev.cat].h+=ev.hours;totals[ev.cat].n++;
+      const sid=ev.subjectId||'other';
+      totals[sid]=(totals[sid]||{h:0,n:0}); totals[sid].h+=ev.hours;totals[sid].n++;
       totalH+=ev.hours;
       if(!last||ev.end>last.end)last=ev;
       const idx=Math.floor((ev.start-weeks[0].start)/weekMs);
-      if(idx>=0&&idx<weeks.length)weeks[idx].hours[ev.cat]+=ev.hours;
+      if(idx>=0&&idx<weeks.length){
+        weeks[idx].hours[sid]=(weeks[idx].hours[sid]||0)+ev.hours;
+      }
     }
     return {totals,totalH,count:events.length,last,weeks,first:events.length?events[0]:null,avg:events.length?totalH/events.length:0};
   }
@@ -951,7 +955,8 @@
       <div class="sum-card"><div class="sum-label">Всего времени</div><div class="sum-value">${fmtDur(stats.totalH)}</div><div class="sum-sub">за всё время</div></div>
       <div class="sum-card"><div class="sum-label">Событий прошло</div><div class="sum-value">${stats.count}</div><div class="sum-sub">${plural(stats.count,'событие','события','событий')}</div></div>
       <div class="sum-card"><div class="sum-label">Средняя сессия</div><div class="sum-value">${fmtDur(stats.avg)}</div><div class="sum-sub">на одно занятие</div></div>
-      <div class="sum-card"><div class="sum-label">Последнее занятие</div><div class="sum-value" style="font-size:20px">${dtFmt.format(new Date(stats.last.end))}</div><div class="sum-sub">${esc(CATS[stats.last.cat].label)}</div></div>`;
+      const lastSubj = stats.last ? (SETTINGS.subjects.find(s=>s.id===stats.last.subjectId) || SETTINGS.subjects[SETTINGS.subjects.length-1]) : null;
+      <div class="sum-card"><div class="sum-label">Последнее занятие</div><div class="sum-value" style="font-size:20px">${stats.last ? dtFmt.format(new Date(stats.last.end)) : '—'}</div><div class="sum-sub">${lastSubj ? esc(lastSubj.name) : ''}</div></div>`;
     const enabledSubjects = SETTINGS.subjects.filter(s=>s.enabled);
     $('catGrid').innerHTML=enabledSubjects.map(s=>{
       const t=stats.totals[s.id]||{h:0,n:0};
@@ -965,7 +970,7 @@
     }).join('');
     const leader=(enabledSubjects.length?enabledSubjects:SETTINGS.subjects).reduce((a,b)=>(stats.totals[b.id]||{h:0}).h>(stats.totals[a.id]||{h:0}).h?b:a,SETTINGS.subjects[0]);
     const period=stats.first?`${dFmt.format(new Date(stats.first.start))} — ${dFmt.format(new Date())}`:'—';
-    const last8=stats.weeks.reduce((s,w)=>s+CAT_ORDER.reduce((x,k)=>x+w.hours[k],0),0);
+    const last8=stats.weeks.reduce((s,w)=>s+SETTINGS.subjects.filter(s=>s.enabled).reduce((x,k)=>x+(w.hours[k.id]||0),0),0);
     const leaderLabel = leader ? esc(leader.name) : '—';
     const leaderColor = leader ? esc(leader.color) : '#9AA2B1';
     $('highlights').innerHTML=`
@@ -978,15 +983,17 @@
       }).join('');
     const sorted=[...parsed.events].sort((a,b)=>b.start-a.start);
     const LIMIT=SETTINGS.eventsLimit;
-    $('eventsList').innerHTML=sorted.slice(0,LIMIT).map(ev=>`
-      <div class="ev-row">
-        <span class="ev-dot" style="background:${CATS[ev.cat].color}"></span>
+    $('eventsList').innerHTML=sorted.slice(0,LIMIT).map(ev=>{
+      const subj=SETTINGS.subjects.find(s=>s.id===ev.subjectId)||SETTINGS.subjects[SETTINGS.subjects.length-1];
+      return `<div class="ev-row">
+        <span class="ev-dot" style="background:${esc(subj.color)}"></span>
         <div class="ev-main">
           <div class="ev-title">${esc(ev.summary)}</div>
-          <div class="ev-meta">${dtFmt.format(new Date(ev.start))} · ${CATS[ev.cat].label}</div>
+          <div class="ev-meta">${dtFmt.format(new Date(ev.start))} · ${esc(subj.name)}</div>
         </div>
         <div class="ev-dur">${fmtDur(ev.hours)}</div>
-      </div>`).join('')+
+      </div>`;
+    }).join('')+
       (sorted.length>LIMIT?`<div class="more-note">…и ещё ${sorted.length-LIMIT} ${plural(sorted.length-LIMIT,'событие','события','событий')}</div>`:'');
     const parts=[];
     if(parsed.skippedAllDay)parts.push(`<b>${parsed.skippedAllDay}</b> целодн. пропущено`);
