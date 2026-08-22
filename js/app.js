@@ -148,6 +148,31 @@ function exportJson(){
   toast('JSON-отчёт скачан');
 }
 
+/* ================= PWA ================= */
+let deferredPrompt=null;
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(e=>console.warn('[ЕГЭ-Трекер] SW:',e));
+  });
+}
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  $('installBtn').classList.remove('hidden');
+});
+$('installBtn').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  try{ await deferredPrompt.userChoice; }catch(e){}
+  deferredPrompt=null;
+  $('installBtn').classList.add('hidden');
+});
+window.addEventListener('appinstalled',()=>{
+  deferredPrompt=null;
+  $('installBtn').classList.add('hidden');
+  toast('Приложение установлено');
+});
+
 /* ================= тема ================= */
 function applyTheme(theme){
   state.theme=theme;
@@ -155,6 +180,8 @@ function applyTheme(theme){
   themeBtn.textContent=theme==='dark'?'☀️':'🌙';
   themeBtn.title=theme==='dark'?'Светлая тема':'Тёмная тема';
   store.set('ege_theme',theme);
+  const tc=document.querySelector('meta[name="theme-color"]');
+  if(tc)tc.setAttribute('content',theme==='dark'?'#0F1115':'#F6F7FB');
   if(state.mode!=='none'&&state.events.length){
     try{ renderAll(computeStats(state.events),{events:state.events,...state.skipped}); }catch(e){}
   }

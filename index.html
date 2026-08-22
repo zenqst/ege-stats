@@ -6,6 +6,13 @@
 <title>EGE dashboard by zenqst — учёт времени подготовки к ЕГЭ</title>
 <meta name="description" content="EGE dashboard by zenqst — приложение для учёта времени подготовки к ЕГЭ: статистика занятий из Google Календаря, часы по предметам, цели, серии, сравнение периодов и достижения.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23181A20'/><rect x='6' y='14' width='5' height='12' rx='2' fill='%23F0534F'/><rect x='13' y='9' width='5' height='17' rx='2' fill='%232D6CDF'/><rect x='20' y='5' width='5' height='21' rx='2' fill='%2317B26A'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#F6F7FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="EGE dashboard">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/600.css">
@@ -23,6 +30,7 @@
     <div class="brand-name">EGE dashboard <span>by zenqst</span></div>
   </div>
   <div class="hdr-right">
+    <button class="btn ghost small hidden" id="installBtn" type="button">⬇ Установить</button>
     <button class="theme-btn" id="themeBtn" type="button" title="Тёмная тема">🌙</button>
     <span class="status-chip" id="statusChip"><span class="sdot"></span><span id="statusText">Не подключено</span></span>
     <div class="user-box hidden" id="userBox">
