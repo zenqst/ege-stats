@@ -1,6 +1,7 @@
 /* Весь рендер DOM */
 
 import { $, state, esc, fmtDur, plural, dFmt, dtFmt, themeVars, PALETTE } from './state.js';
+import { computeStreaks, heatmapCells, weekdayStats } from './stats.js';
 
 export function setLoading(isLoading,text){
   state.loading=isLoading;
@@ -93,16 +94,25 @@ export function buildSelector(prefer){
 
 export function renderSubjectsList(){
   const list=$('subjectsList');
-  list.innerHTML=state.SETTINGS.subjects.map((s,i)=>`
-    <div class="subject-row" data-idx="${i}">
-      <input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета">
-      <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="префикс1:, префикс2:" title="Префиксы через запятую">
-      <input type="color" data-field="color" value="${esc(s.color)}" title="Цвет">
-      <input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю">
-      <label><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
-      <button class="del-btn" data-del="${i}" type="button" title="Удалить">✕</button>
-    </div>
-  `).join('');
+  const colors=state.calendarColors;
+  list.innerHTML=state.SETTINGS.subjects.map((s,i)=>{
+    const modeOpt=['prefix','contains','regex'].map(m=>`<option value="${m}" ${s.match===m?'selected':''}>${m==='prefix'?'префикс':m==='contains'?'содержит':'regex'}</option>`).join('');
+    const swatches=colors?Object.entries(colors).map(([id,c])=>{
+      const picked=(s.calendarColors||[]).includes(id);
+      return `<button type="button" class="cpick ${picked?'on':''}" data-cid="${id}" title="Цвет ${id}" style="background:${esc(c.background)}">${picked?'✓':''}</button>`;
+    }).join(''):'<span class="cpick-note">Цвета календаря появятся после входа через Google</span>';
+    return `
+      <div class="subject-row" data-idx="${i}">
+        <input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета">
+        <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="префикс1:, префикс2:" title="Префиксы через запятую">
+        <select class="match-sel" data-field="match" title="Как сопоставлять префиксы">${modeOpt}</select>
+        <input type="color" data-field="color" value="${esc(s.color)}" title="Цвет">
+        <input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю">
+        <label><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
+        <button class="del-btn" data-del="${i}" type="button" title="Удалить">✕</button>
+        <div class="color-pick">${swatches}</div>
+      </div>`;
+  }).join('');
 }
 
 export function fillSettingsControls(){
@@ -168,6 +178,50 @@ export function renderAll(stats,parsed){
     ?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--muted)" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg> Не учтено: '+parts.join(' · ')
     :'Учитываются только полностью завершившиеся события.';
   renderChart(stats);
+  renderStreak(parsed.events);
+  renderWeekdays(parsed.events);
+}
+
+const DAY=864e5;
+function heatColor(h){
+  if(h<=0)return 'var(--soft)';
+  if(h<1)return 'var(--heat1)';
+  if(h<2)return 'var(--heat2)';
+  if(h<4)return 'var(--heat3)';
+  return 'var(--heat4)';
+}
+function heatTitle(dayIndex,hours){
+  const date=dFmt.format(new Date(dayIndex*DAY));
+  return hours>0?`${date}: ${fmtDur(hours)}`:`${date}: нет занятий`;
+}
+export function renderStreak(events){
+  const s=computeStreaks(events);
+  const cells=heatmapCells(events,17);
+  const cellHtml=cells.map(c=>`<i class="heat" style="background:${heatColor(c.hours)}" title="${esc(heatTitle(c.dayIndex,c.hours))}"></i>`).join('');
+  $('streakCard').innerHTML=`
+    <h2>Стрик</h2>
+    <div class="streak-stats">
+      <div class="streak-stat"><b>${s.current}</b><span>дней подряд</span></div>
+      <div class="streak-stat"><b>${s.longest}</b><span>максимум</span></div>
+      <div class="streak-stat"><b>${s.activeDays}</b><span>дней занятий</span></div>
+    </div>
+    <div class="heatmap">${cellHtml}</div>
+    <div class="heat-legend"><span></span><span></span><span></span><span></span><span></span></div>`;
+}
+export function renderWeekdays(events){
+  const rows=weekdayStats(events);
+  const totalN=rows.reduce((s,r)=>s+r.n,0);
+  $('weekdaysCard').innerHTML=`
+    <h2>По дням недели</h2>
+    <div class="wd-list">
+      ${rows.map(r=>`
+        <div class="wd-row">
+          <span class="wd-label">${r.label}</span>
+          <div class="wd-bar"><i style="width:${r.pct}%;background:var(--mat)"></i></div>
+          <span class="wd-val">${r.n?fmtDur(r.h):'—'}</span>
+        </div>`).join('')}
+    </div>
+    <div class="wd-note">${totalN} ${plural(totalN,'занятие','занятия','занятий')}</div>`;
 }
 
 export function renderChart(stats){

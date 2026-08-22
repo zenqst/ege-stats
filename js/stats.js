@@ -36,6 +36,55 @@ export function computeStats(events){
   return {totals,totalH,count:events.length,last,weeks,first:events.length?events[0]:null,avg:events.length?totalH/events.length:0};
 }
 
+/* ================= стрики и дни недели ================= */
+const DAY=864e5;
+function dayIndex(ms){ const d=new Date(ms); d.setHours(0,0,0,0); return Math.floor(d.getTime()/DAY); }
+
+export function computeStreaks(events){
+  const days=new Set();
+  for(const ev of events) days.add(dayIndex(ev.start));
+  const now=dayIndex(Date.now());
+  let current=0;
+  if(days.has(now)||days.has(now-1)){
+    let d=days.has(now)?now:now-1;
+    while(days.has(d)){ current++; d--; }
+  }
+  const sorted=[...days].sort((a,b)=>a-b);
+  let longest=0,run=0,prev=null;
+  for(const d of sorted){
+    run=(prev!==null&&d===prev+1)?run+1:1;
+    if(run>longest)longest=run;
+    prev=d;
+  }
+  return {current,longest,activeDays:days.size};
+}
+
+export function heatmapCells(events,weeks){
+  const n=weeks||17;
+  const now=dayIndex(Date.now());
+  const first=now-(n*7-1);
+  const hours={};
+  for(const ev of events){ const d=dayIndex(ev.start); hours[d]=(hours[d]||0)+ev.hours; }
+  const cells=[];
+  for(let d=first;d<=now;d++) cells.push({dayIndex:d,hours:hours[d]||0});
+  return cells;
+}
+
+export function weekdayStats(events){
+  const totals=Array(7).fill(0).map(()=>({h:0,n:0}));
+  for(const ev of events){
+    const dow=new Date(ev.start).getDay();
+    totals[dow].h+=ev.hours; totals[dow].n++;
+  }
+  const names={0:'вс',1:'пн',2:'вт',3:'ср',4:'чт',5:'пт',6:'сб'};
+  const order=[1,2,3,4,5,6,0];
+  const start=state.SETTINGS.weekStartsOn;
+  const idx=order.indexOf(start);
+  const seq=idx>=0?order.slice(idx).concat(order.slice(0,idx)):order;
+  const totalH=events.reduce((s,e)=>s+e.hours,0)||1;
+  return seq.map(dow=>({dow,label:names[dow],h:totals[dow].h,n:totals[dow].n,pct:Math.round(totals[dow].h/totalH*100)}));
+}
+
 /* ================= демо ================= */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 

@@ -4,7 +4,7 @@ import { $, state, store, plural, APP_VERSION } from './state.js';
 import { initSettings, saveSettings, defaultSettings, gatherSubjectsFromUI } from './settings.js';
 import { computeStats, makeDemoEvents } from './stats.js';
 import {
-  probeStorage, fetchUserInfo, fetchCalendarList, fetchAllEvents, parseGoogleItems,
+  probeStorage, fetchUserInfo, fetchCalendarList, fetchCalendarColors, fetchAllEvents, parseGoogleItems,
   loadIcsCalendar, makeId, restoreIcsCals, saveIcsCals, mapAuthError, requestToken,
   parseIcs, occurrencesFromIcs, ENV_BLOCKED_MSG
 } from './calendar.js';
@@ -155,6 +155,7 @@ async function signInWithGoogle(){
     if(info){renderUser(info);store.set('ege_user',JSON.stringify(info));}
     state.googleCalendars=await fetchCalendarList();
     if(!state.googleCalendars.length)throw new Error('В аккаунте нет доступных календарей');
+    state.calendarColors=await fetchCalendarColors();
     state.googleConnected=true;
     state.lastUser=null;
     enterApp();
@@ -188,6 +189,12 @@ function bindSettingsEvents(){
     saveSettings();
   });
   $('subjectsList').addEventListener('click',e=>{
+    const cp=e.target.closest('.cpick');
+    if(cp){
+      cp.classList.toggle('on');
+      gatherSubjectsFromUI(); saveSettings();
+      return;
+    }
     const btn=e.target.closest('[data-del]'); if(!btn) return;
     const idx=parseInt(btn.dataset.del);
     if(state.SETTINGS.subjects.length<=1){ toast('Нужен хотя бы один предмет'); return; }

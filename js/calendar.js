@@ -68,6 +68,12 @@ export async function fetchCalendarList(){
   out.sort((a,b)=>(b.primary?1:0)-(a.primary?1:0)||(a.summary||'').localeCompare(b.summary||'','ru'));
   return out;
 }
+export async function fetchCalendarColors(){
+  try{
+    const d=await apiFetch(`${API}/colors`);
+    return d&&d.event?d.event:null;
+  }catch(e){ return null; }
+}
 export async function fetchAllEvents(calendarId){
   const nowIso=new Date().toISOString();
   let pageToken=null; const items=[];
@@ -94,7 +100,7 @@ export function parseGoogleItems(items){
     if(isNaN(sMs)||isNaN(eMs)||eMs<=sMs){skippedBad++;continue;}
     if(eMs>now){skippedOngoing++;continue;}
     const summary=(ev.summary||'').trim()||'(без названия)';
-    events.push({summary,start:sMs,end:eMs,hours:(eMs-sMs)/36e5,subjectId:categorize(summary)});
+    events.push({summary,start:sMs,end:eMs,hours:(eMs-sMs)/36e5,colorId:ev.colorId||null,subjectId:categorize(summary,ev.colorId)});
   }
   events.sort((a,b)=>a.start-b.start);
   return {events,skippedAllDay,skippedOngoing,skippedBad};

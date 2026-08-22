@@ -122,6 +122,10 @@
           <div id="highlights" style="display:flex;flex-direction:column;gap:14px;font-size:14px"></div>
         </div>
       </div>
+      <div class="grid-2">
+        <div class="card" id="streakCard"></div>
+        <div class="card" id="weekdaysCard"></div>
+      </div>
       <div class="card">
         <h2>Прошедшие события</h2>
         <div class="ev-list" id="eventsList"></div>
@@ -141,7 +145,7 @@
     <div class="settings-card">
       <h2>Настройки предметов</h2>
       <p class="lead" style="color:var(--muted);font-size:14px;line-height:1.6;margin-top:-12px;margin-bottom:18px">
-        Задайте предметы, по которым считаете время. События распределяются по первому совпавшему префиксу в названии.
+        Задайте предметы, по которым считаете время. Событие относится к предмету, если совпал префикс (режим «префикс / содержит / regex») или назначенный цвет календаря.
       </p>
       <div id="subjectsList"></div>
       <button class="btn ghost small add-subject-btn" id="addSubjectBtn" type="button">+ Добавить предмет</button>

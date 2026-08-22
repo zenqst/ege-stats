@@ -12,13 +12,13 @@ export const $ = id => document.getElementById(id);
 export const GOOGLE_CLIENT_ID = '791069531610-v4fuv772sld5q48kigj5p3i3ec09n1v1.apps.googleusercontent.com';
 export const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly openid email profile';
 export const API = 'https://www.googleapis.com/calendar/v3';
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 export const PALETTE = ['#F0534F','#2D6CDF','#17B26A','#E5A50A','#8A5CF6','#12B5CB'];
 export const DEFAULT_SUBJECTS = [
-  { id:'rus', name:'Русский', prefixes:['русский:'], color:'#F0534F', goalHoursPerWeek:7, enabled:true },
-  { id:'mat', name:'Профмат', prefixes:['профмат:'], color:'#2D6CDF', goalHoursPerWeek:10, enabled:true },
-  { id:'inf', name:'Информатика', prefixes:['инфа:','информатика:'], color:'#17B26A', goalHoursPerWeek:7, enabled:true },
-  { id:'other', name:'Другое', prefixes:[], color:'#9AA2B1', goalHoursPerWeek:3, enabled:true }
+  { id:'rus', name:'Русский', prefixes:['русский:'], match:'prefix', calendarColors:[], color:'#F0534F', goalHoursPerWeek:7, enabled:true },
+  { id:'mat', name:'Профмат', prefixes:['профмат:'], match:'prefix', calendarColors:[], color:'#2D6CDF', goalHoursPerWeek:10, enabled:true },
+  { id:'inf', name:'Информатика', prefixes:['инфа:','информатика:'], match:'prefix', calendarColors:[], color:'#17B26A', goalHoursPerWeek:7, enabled:true },
+  { id:'other', name:'Другое', prefixes:[], match:'prefix', calendarColors:[], color:'#9AA2B1', goalHoursPerWeek:3, enabled:true }
 ];
 
 export const state = {
@@ -33,7 +33,8 @@ export const state = {
   events: [],
   skipped: { skippedAllDay: 0, skippedOngoing: 0, skippedBad: 0 },
   theme: 'light',
-  lastUser: null
+  lastUser: null,
+  calendarColors: null
 };
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
