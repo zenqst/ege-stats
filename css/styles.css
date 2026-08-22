@@ -112,7 +112,7 @@ footer a{color:inherit;text-decoration:underline}
 .sum-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .sum-value{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:8px}
 .sum-sub{font-size:12px;color:var(--muted);margin-top:4px}
-.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:6px}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
 .cat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .cat-top{display:flex;align-items:center;gap:8px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}

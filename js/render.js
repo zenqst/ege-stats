@@ -191,8 +191,10 @@ export function renderAll(stats,parsed){
     </div>`;
   }).join('');
   if(window.matchMedia('(min-width:640px)').matches){
-    const cols=bestCols(enabledSubjects.length,$('catGrid').clientWidth);
-    $('catGrid').style.gridTemplateColumns='repeat('+cols+',1fr)';
+    const width=$('catGrid').clientWidth||1000;
+    const cols=bestCols(enabledSubjects.length,width);
+    const minPx=Math.max(120,Math.floor((width-(cols-1)*14)/cols));
+    $('catGrid').style.gridTemplateColumns='repeat(auto-fit, minmax('+minPx+'px, 1fr))';
   }else{
     $('catGrid').style.gridTemplateColumns='';
   }
