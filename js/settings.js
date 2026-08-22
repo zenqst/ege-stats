@@ -34,9 +34,7 @@ export function loadSettings(){
 
 export function initSettings(){ state.SETTINGS = loadSettings(); }
 
-let onSave = null;
-export function setOnSave(fn){ onSave = fn; }
-export function saveSettings(){ try{ store.set('ege_settings',JSON.stringify(state.SETTINGS)); }catch(e){} if(onSave) onSave(); }
+export function saveSettings(){ try{ store.set('ege_settings',JSON.stringify(state.SETTINGS)); }catch(e){} }
 
 export function getSubject(id){ return state.SETTINGS.subjects.find(s=>s.id===id); }
 
