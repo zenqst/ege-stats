@@ -65,7 +65,7 @@ async function addByFile(file){
   try{
     const text=await file.text();
     if(!text.includes('BEGIN:VCALENDAR'))throw new Error('файл не похож на календарь (.ics)');
-    const res=occurrencesFromIcs(parseIcs(text));
+    const res=occurrencesFromIcs(parseIcs(text),cal.id);
     cal.events=res.events;cal.skipped=res;cal.status='ready';
     toast(`«${name}»: ${res.events.length} ${plural(res.events.length,'прошедшее событие','прошедших события','прошедших событий')}`);
   }catch(e){cal.status='error';cal.error=e.message||'не удалось прочитать файл';}
@@ -90,7 +90,7 @@ async function loadStats(){
       else if(sel.startsWith('ics:')){ iCals=state.icsCalendars.filter(c=>'ics:'+c.id===sel); }
       for(const g of gCals){
         const items=await fetchAllEvents(g.id);
-        const res=parseGoogleItems(items);
+        const res=parseGoogleItems(items,g.id);
         events.push(...res.events);
         skipped.skippedAllDay+=res.skippedAllDay;skipped.skippedOngoing+=res.skippedOngoing;skipped.skippedBad+=res.skippedBad;
       }
@@ -189,6 +189,32 @@ function bindSettingsEvents(){
     saveSettings();
   });
   $('subjectsList').addEventListener('click',e=>{
+    const cbtn=e.target.closest('.color-btn');
+    if(cbtn){
+      const pop=cbtn.parentElement.querySelector('.color-pop');
+      if(pop)pop.classList.toggle('hidden');
+      return;
+    }
+    const csw=e.target.closest('.csw');
+    if(csw){
+      const pop=csw.closest('.color-pop');
+      if(pop){
+        const native=pop.querySelector('.color-native');
+        const btn=pop.closest('.cbtn').querySelector('.color-btn');
+        if(native&&btn){ native.value=csw.dataset.hex; btn.style.background=csw.dataset.hex; }
+        pop.classList.add('hidden');
+      }
+      gatherSubjectsFromUI(); saveSettings();
+      return;
+    }
+    const cc=e.target.closest('.color-custom');
+    if(cc){
+      const native=cc.parentElement.querySelector('.color-native');
+      if(native)native.click();
+      return;
+    }
+    const cal=e.target.closest('.calpick');
+    if(cal){ cal.classList.toggle('on'); gatherSubjectsFromUI(); saveSettings(); return; }
     const cp=e.target.closest('.cpick');
     if(cp){
       cp.classList.toggle('on');
@@ -201,9 +227,21 @@ function bindSettingsEvents(){
     state.SETTINGS.subjects.splice(idx,1);
     saveSettings(); renderSubjectsList();
   });
+  $('subjectsList').addEventListener('change',e=>{
+    if(e.target.matches('.color-native')){
+      const btn=e.target.closest('.cbtn').querySelector('.color-btn');
+      if(btn)btn.style.background=e.target.value;
+      gatherSubjectsFromUI(); saveSettings();
+    }
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.cbtn')){
+      document.querySelectorAll('.color-pop').forEach(p=>p.classList.add('hidden'));
+    }
+  });
   $('addSubjectBtn').addEventListener('click',()=>{
     gatherSubjectsFromUI();
-    state.SETTINGS.subjects.push({ id:'sub'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:'Новый предмет', prefixes:[], color:'#8A5CF6', goalHoursPerWeek:5, enabled:true });
+    state.SETTINGS.subjects.push({ id:'sub'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:'Новый предмет', prefixes:[], match:'prefix', calendarColors:[], calendarIds:[], color:'#8A5CF6', goalHoursPerWeek:5, enabled:true });
     saveSettings(); renderSubjectsList();
   });
   $('weekStartSelect').addEventListener('change',e=>{
@@ -258,6 +296,35 @@ refreshBtn.addEventListener('click',loadStats);
 calendarSelect.addEventListener('change',loadStats);
 signOutBtn.addEventListener('click',signOut);
 
+/* ================= тихое восстановление сессии ================= */
+function waitForGsi(timeoutMs){
+  return new Promise(resolve=>{
+    if(window.google&&google.accounts&&google.accounts.oauth2){resolve(true);return;}
+    const to=setTimeout(()=>{clearInterval(iv);resolve(false);},timeoutMs||10000);
+    const iv=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.oauth2){clearTimeout(to);clearInterval(iv);resolve(true);}},200);
+  });
+}
+async function restoreSession(){
+  if(!store.get('ege_access_token'))return false;
+  if(!await waitForGsi())return false;
+  try{
+    state.accessToken=await requestToken(false);
+    store.set('ege_access_token',state.accessToken);
+    const info=await fetchUserInfo();
+    if(info){ renderUser(info); store.set('ege_user',JSON.stringify(info)); state.lastUser=null; }
+    state.googleCalendars=await fetchCalendarList();
+    if(!state.googleCalendars.length)throw new Error('нет календарей');
+    state.calendarColors=await fetchCalendarColors();
+    state.googleConnected=true;
+    enterApp();
+    return true;
+  }catch(e){
+    console.warn('Сессию восстановить не удалось (это нормально — вход по клику):',e);
+    state.accessToken=null;
+    return false;
+  }
+}
+
 /* ================= старт ================= */
 (async function init(){
   initSettings();
@@ -278,5 +345,6 @@ signOutBtn.addEventListener('click',signOut);
   if(!ok)envWarn.classList.remove('hidden');
   updateHeader();
   showView('setup');
+  await restoreSession();
   console.log('✓ ЕГЭ-Трекер готов: OAuth Google + iCal + демо + настройки');
 })();

@@ -36,7 +36,7 @@ export function requestToken(interactive){
       callback:r=>{ if(settled)return; settled=true; (r&&r.access_token)?resolve(r.access_token):reject(r||new Error('нет токена')); },
       error_callback:e=>{ if(!settled){settled=true;reject(e);} }
     });
-    try{ client.requestAccessToken({prompt:interactive?'consent':''}); }catch(e){ if(!settled){settled=true;reject(e);} }
+    try{ client.requestAccessToken({prompt:interactive?'consent':'none'}); }catch(e){ if(!settled){settled=true;reject(e);} }
   });
 }
 async function apiFetch(url){
@@ -87,7 +87,7 @@ export async function fetchAllEvents(calendarId){
   }while(pageToken);
   return items;
 }
-export function parseGoogleItems(items){
+export function parseGoogleItems(items, calendarId){
   const now=Date.now(); const events=[];
   let skippedAllDay=0,skippedOngoing=0,skippedBad=0;
   for(const ev of items){
@@ -100,7 +100,7 @@ export function parseGoogleItems(items){
     if(isNaN(sMs)||isNaN(eMs)||eMs<=sMs){skippedBad++;continue;}
     if(eMs>now){skippedOngoing++;continue;}
     const summary=(ev.summary||'').trim()||'(без названия)';
-    events.push({summary,start:sMs,end:eMs,hours:(eMs-sMs)/36e5,colorId:ev.colorId||null,subjectId:categorize(summary,ev.colorId)});
+    events.push({summary,start:sMs,end:eMs,hours:(eMs-sMs)/36e5,colorId:ev.colorId||null,calendarId:calendarId||null,subjectId:categorize(summary,ev.colorId,calendarId)});
   }
   events.sort((a,b)=>a.start-b.start);
   return {events,skippedAllDay,skippedOngoing,skippedBad};
@@ -244,7 +244,7 @@ function expandRecurring(S,durMs,rruleValue,exSet,now){
   }
   return out;
 }
-export function occurrencesFromIcs(rawEvents){
+export function occurrencesFromIcs(rawEvents, calendarId){
   const now=Date.now(); const events=[];
   let skippedAllDay=0,skippedBad=0;
   for(const ev of rawEvents){
@@ -265,7 +265,7 @@ export function occurrencesFromIcs(rawEvents){
     const summary=unescapeIcs((getV(ev,'SUMMARY')||{}).value||'').trim()||'(без названия)';
     for(const o of occs){
       if(o.end>now)continue;
-      events.push({summary,start:o.start,end:o.end,hours:(o.end-o.start)/36e5,subjectId:categorize(summary)});
+      events.push({summary,start:o.start,end:o.end,hours:(o.end-o.start)/36e5,calendarId:calendarId||null,subjectId:categorize(summary,null,calendarId)});
     }
   }
   events.sort((a,b)=>a.start-b.start);
@@ -279,7 +279,7 @@ export async function loadIcsCalendar(cal){
   cal.status='loading';cal.error=null;
   try{
     const text=await fetchIcs(cal.url);
-    const res=occurrencesFromIcs(parseIcs(text));
+    const res=occurrencesFromIcs(parseIcs(text),cal.id);
     cal.events=res.events;cal.skipped=res;cal.status='ready';
   }catch(e){
     console.error(e);

@@ -18,6 +18,7 @@ export function loadSettings(){
       prefixes: Array.isArray(s.prefixes)?s.prefixes:[],
       match: ['prefix','contains','regex'].includes(s.match)?s.match:'prefix',
       calendarColors: Array.isArray(s.calendarColors)?s.calendarColors.filter(c=>typeof c==='string'):[],
+      calendarIds: Array.isArray(s.calendarIds)?s.calendarIds.filter(c=>typeof c==='string'):[],
       color: s.color || '#9AA2B1',
       goalHoursPerWeek: Number(s.goalHoursPerWeek)||0,
       enabled: s.enabled!==false
@@ -37,11 +38,12 @@ export function saveSettings(){ try{ store.set('ege_settings',JSON.stringify(sta
 
 export function getSubject(id){ return state.SETTINGS.subjects.find(s=>s.id===id); }
 
-export function categorize(summary, colorId){
+export function categorize(summary, colorId, calendarId){
   const raw=(summary||'').trim();
   const t=raw.toLowerCase();
+  const allowed=s=>!(s.calendarIds&&s.calendarIds.length)||s.calendarIds.includes(calendarId);
   for(const s of state.SETTINGS.subjects){
-    if(!s.enabled) continue;
+    if(!s.enabled||!allowed(s)) continue;
     for(const p of s.prefixes){
       if(!p) continue;
       const q=p.trim();
@@ -54,7 +56,7 @@ export function categorize(summary, colorId){
   }
   if(colorId){
     for(const s of state.SETTINGS.subjects){
-      if(!s.enabled) continue;
+      if(!s.enabled||!allowed(s)) continue;
       if(s.calendarColors&&s.calendarColors.includes(String(colorId))) return s.id;
     }
   }
@@ -70,11 +72,12 @@ export function gatherSubjectsFromUI(){
     const prefixes=(row.querySelector('[data-field="prefixes"]').value||'').split(',').map(p=>p.trim()).filter(Boolean);
     const match=row.querySelector('[data-field="match"]').value;
     const calendarColors=[...row.querySelectorAll('.cpick.on')].map(b=>b.dataset.cid);
+    const calendarIds=[...row.querySelectorAll('.calpick.on')].map(b=>b.dataset.cal);
     const color=row.querySelector('[data-field="color"]').value;
     const goal=parseFloat(row.querySelector('[data-field="goal"]').value)||0;
     const enabled=row.querySelector('[data-field="enabled"]').checked;
     const oldId=state.SETTINGS.subjects[parseInt(row.dataset.idx)]?.id;
-    subjects.push({ id: oldId||('sub'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)), name, prefixes, match, calendarColors, color, goalHoursPerWeek:goal, enabled });
+    subjects.push({ id: oldId||('sub'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)), name, prefixes, match, calendarColors, calendarIds, color, goalHoursPerWeek:goal, enabled });
   });
   state.SETTINGS.subjects=subjects;
 }

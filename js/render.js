@@ -92,25 +92,44 @@ export function buildSelector(prefer){
   if([...$('calendarSelect').options].some(o=>o.value===prev))$('calendarSelect').value=prev;
 }
 
+const PRESET_COLORS=['#F0534F','#2D6CDF','#17B26A','#E5A50A','#8A5CF6','#12B5CB','#F97316','#EC4899','#14B8A6','#6366F1','#A855F7','#84CC16'];
+const CAL_COLOR_NAMES={1:'Лаванда',2:'Шалфей',3:'Виноград',4:'Фламинго',5:'Банан',6:'Мандарин',7:'Павлин',8:'Графит',9:'Голубика',10:'Василёк',11:'Томат'};
+
 export function renderSubjectsList(){
   const list=$('subjectsList');
   const colors=state.calendarColors;
+  const cals=[...(state.googleCalendars||[]).map(g=>({id:g.id,name:g.summary+(g.primary?' (основной)':'')})),
+              ...(state.icsCalendars||[]).map(c=>({id:c.id,name:c.name}))];
   list.innerHTML=state.SETTINGS.subjects.map((s,i)=>{
     const modeOpt=['prefix','contains','regex'].map(m=>`<option value="${m}" ${s.match===m?'selected':''}>${m==='prefix'?'префикс':m==='contains'?'содержит':'regex'}</option>`).join('');
     const swatches=colors?Object.entries(colors).map(([id,c])=>{
       const picked=(s.calendarColors||[]).includes(id);
-      return `<button type="button" class="cpick ${picked?'on':''}" data-cid="${id}" title="Цвет ${id}" style="background:${esc(c.background)}">${picked?'✓':''}</button>`;
+      const nm=CAL_COLOR_NAMES[id]||('цвет '+id);
+      return `<button type="button" class="cpick ${picked?'on':''}" data-cid="${id}" title="${esc(nm)} (${esc(c.background)})" style="background:${esc(c.background)}">${picked?'✓':''}</button>`;
     }).join(''):'<span class="cpick-note">Цвета календаря появятся после входа через Google</span>';
+    const calChips=cals.length?cals.map(c=>{
+      const picked=(s.calendarIds||[]).includes(c.id);
+      return `<button type="button" class="calpick ${picked?'on':''}" data-cal="${esc(c.id)}" title="${esc(c.name)}">${esc(c.name)}</button>`;
+    }).join(''):'<span class="calpick-note">Календари появятся после подключения</span>';
+    const presets=PRESET_COLORS.map(c=>`<button type="button" class="csw" data-hex="${c}" style="background:${c}" title="${c}"></button>`).join('');
     return `
       <div class="subject-row" data-idx="${i}">
         <input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета">
         <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="префикс1:, префикс2:" title="Префиксы через запятую">
         <select class="match-sel" data-field="match" title="Как сопоставлять префиксы">${modeOpt}</select>
-        <input type="color" data-field="color" value="${esc(s.color)}" title="Цвет">
+        <div class="cbtn">
+          <button type="button" class="color-btn" style="background:${esc(s.color)}" title="Цвет предмета"></button>
+          <div class="color-pop hidden">
+            <div class="color-presets">${presets}</div>
+            <button type="button" class="color-custom">🎨 Свой цвет…</button>
+            <input type="color" class="color-native" data-field="color" value="${esc(s.color)}">
+          </div>
+        </div>
         <input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю">
         <label><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
         <button class="del-btn" data-del="${i}" type="button" title="Удалить">✕</button>
         <div class="color-pick">${swatches}</div>
+        <div class="cal-pick">${calChips}</div>
       </div>`;
   }).join('');
 }
