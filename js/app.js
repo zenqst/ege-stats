@@ -1,0 +1,275 @@
+/* Точка входа: состояние, действия, обработчики */
+
+import { $, state, store, plural, APP_VERSION } from './state.js';
+import { initSettings, saveSettings, defaultSettings, gatherSubjectsFromUI } from './settings.js';
+import { computeStats, makeDemoEvents } from './stats.js';
+import {
+  probeStorage, fetchUserInfo, fetchCalendarList, fetchAllEvents, parseGoogleItems,
+  loadIcsCalendar, makeId, restoreIcsCals, saveIcsCals, mapAuthError, requestToken,
+  parseIcs, occurrencesFromIcs, ENV_BLOCKED_MSG
+} from './calendar.js';
+import {
+  setLoading, showView, updateHeader, renderUser, renderCalList, buildSelector,
+  renderSubjectsList, fillSettingsControls, renderAll
+} from './render.js';
+
+/* ================= элементы ================= */
+const calNameInput=$('calNameInput'),calUrlInput=$('calUrlInput'),addCalBtn=$('addCalBtn'),fileBtn=$('fileBtn'),icsFileInput=$('icsFileInput');
+const calList=$('calList'),openStatsBtn=$('openStatsBtn'),demoBtn=$('demoBtn'),openIcalBtn=$('openIcalBtn'),icalPanel=$('icalPanel');
+const calendarSelect=$('calendarSelect'),refreshBtn=$('refreshBtn'),manageBtn=$('manageBtn');
+const signInBtn=$('signInBtn'),signInLabel=$('signInLabel'),envWarn=$('envWarn');
+const themeBtn=$('themeBtn'),signOutBtn=$('signOutBtn');
+
+/* ================= утилиты ================= */
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 5200);
+}
+window.addEventListener('error', e => console.error('[ЕГЭ-Трекер]', e.message));
+window.addEventListener('unhandledrejection', e => console.error('[ЕГЭ-Трекер]', e.reason));
+
+/* ================= тема ================= */
+function applyTheme(theme){
+  state.theme=theme;
+  document.documentElement.dataset.theme=theme;
+  themeBtn.textContent=theme==='dark'?'☀️':'🌙';
+  themeBtn.title=theme==='dark'?'Светлая тема':'Тёмная тема';
+  store.set('ege_theme',theme);
+  if(state.mode!=='none'&&state.events.length){
+    try{ renderAll(computeStats(state.events),{events:state.events,...state.skipped}); }catch(e){}
+  }
+}
+
+/* ================= iCal действия ================= */
+async function addByUrl(){
+  const url=calUrlInput.value.trim();
+  if(!url){toast('Вставьте секретный адрес в формате iCal');calUrlInput.focus();return;}
+  if(!/^https:\/\//i.test(url)){toast('Ссылка должна начинаться с https://');return;}
+  if(/\/public\/basic\.ics/.test(url)){toast('Это публичный адрес — нужен «Секретный адрес в формате iCal»');return;}
+  const name=calNameInput.value.trim()||'Календарь';
+  const cal={id:makeId(),name,url,fileName:null,events:null,skipped:null,status:'loading',error:null};
+  state.icsCalendars.push(cal);saveIcsCals();renderCalList();
+  await loadIcsCalendar(cal);
+  renderCalList();
+  toast(cal.status==='ready'?`«${name}»: ${cal.events.length} ${plural(cal.events.length,'прошедшее событие','прошедших события','прошедших событий')}`:`Не получилось: ${cal.error}`);
+  calUrlInput.value='';
+}
+async function addByFile(file){
+  if(!file)return;
+  const name=calNameInput.value.trim()||file.name.replace(/\.ics$/i,'')||'Календарь';
+  const cal={id:makeId(),name,url:null,fileName:file.name,events:null,skipped:null,status:'loading',error:null};
+  state.icsCalendars.push(cal);renderCalList();
+  try{
+    const text=await file.text();
+    if(!text.includes('BEGIN:VCALENDAR'))throw new Error('файл не похож на календарь (.ics)');
+    const res=occurrencesFromIcs(parseIcs(text));
+    cal.events=res.events;cal.skipped=res;cal.status='ready';
+    toast(`«${name}»: ${res.events.length} ${plural(res.events.length,'прошедшее событие','прошедших события','прошедших событий')}`);
+  }catch(e){cal.status='error';cal.error=e.message||'не удалось прочитать файл';}
+  renderCalList();
+  calNameInput.value='';
+}
+
+/* ================= загрузка и статистика ================= */
+async function loadStats(){
+  if(state.loading)return;
+  const sel=calendarSelect.value;
+  if(!sel)return;
+  setLoading(true,'Загрузка…');
+  try{
+    let events=[],skipped={skippedAllDay:0,skippedOngoing:0,skippedBad:0};
+    if(state.mode==='demo'){
+      events=makeDemoEvents();skipped.skippedAllDay=1;
+    }else{
+      let gCals=[],iCals=[];
+      if(sel==='__all__'){ gCals=state.googleConnected?state.googleCalendars:[]; iCals=state.icsCalendars.filter(c=>c.status==='ready'||c.url); }
+      else if(sel.startsWith('gcal:')){ gCals=state.googleCalendars.filter(c=>'gcal:'+c.id===sel); }
+      else if(sel.startsWith('ics:')){ iCals=state.icsCalendars.filter(c=>'ics:'+c.id===sel); }
+      for(const g of gCals){
+        const items=await fetchAllEvents(g.id);
+        const res=parseGoogleItems(items);
+        events.push(...res.events);
+        skipped.skippedAllDay+=res.skippedAllDay;skipped.skippedOngoing+=res.skippedOngoing;skipped.skippedBad+=res.skippedBad;
+      }
+      await Promise.all(iCals.map(loadIcsCalendar));
+      renderCalList();
+      for(const c of iCals){
+        if(c.status==='ready'&&c.events){
+          events.push(...c.events);
+          skipped.skippedAllDay+=(c.skipped&&c.skipped.skippedAllDay)||0;
+          skipped.skippedBad+=(c.skipped&&c.skipped.skippedBad)||0;
+        }
+      }
+      buildSelector(sel);
+    }
+    events.sort((a,b)=>a.start-b.start);
+    state.events=events;state.skipped=skipped;
+    const stats=computeStats(events);
+    renderAll(stats,{events,...skipped});
+    const stamp=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+    setLoading(false,`Обновлено в ${stamp} · ${stats.count} ${plural(stats.count,'событие','события','событий')}`);
+    updateHeader();
+  }catch(err){
+    console.error(err);
+    setLoading(false);
+    toast('Ошибка: '+(err.message||err.error||err));
+  }
+}
+
+/* ================= навигация ================= */
+function enterApp(){
+  state.mode='real';
+  buildSelector();
+  if(!calendarSelect.options.length){toast('Нет ни одного доступного календаря');return;}
+  showView('app');
+  updateHeader();
+  loadStats();
+}
+function startDemo(){
+  state.mode='demo';
+  calendarSelect.innerHTML='<option value="demo">Демо-календарь подготовки</option>';
+  showView('app');
+  updateHeader();
+  loadStats();
+}
+
+/* ================= Google OAuth ================= */
+async function signInWithGoogle(){
+  if(state.googleConnected){enterApp();return;}
+  signInBtn.disabled=true;
+  signInLabel.textContent='Проверяем среду…';
+  try{
+    const storageOk=await probeStorage();
+    if(!storageOk){
+      envWarn.classList.remove('hidden');
+      toast(ENV_BLOCKED_MSG);
+      return;
+    }
+    signInLabel.textContent='Подключаем…';
+    try{ state.accessToken=await requestToken(false); }catch(e){ state.accessToken=await requestToken(true); }
+    store.set('ege_access_token',state.accessToken);
+    const info=await fetchUserInfo();
+    if(info){renderUser(info);store.set('ege_user',JSON.stringify(info));}
+    state.googleCalendars=await fetchCalendarList();
+    if(!state.googleCalendars.length)throw new Error('В аккаунте нет доступных календарей');
+    state.googleConnected=true;
+    state.lastUser=null;
+    enterApp();
+    toast(info&&info.given_name?`Добро пожаловать, ${info.given_name}!`:'Вход выполнен');
+  }catch(err){
+    console.error(err);
+    const msg=mapAuthError(err);
+    if(/хранилище|предпросмотр|песочница/i.test(msg))envWarn.classList.remove('hidden');
+    toast(msg);
+  }finally{
+    signInBtn.disabled=false;
+    updateHeader();
+  }
+}
+function signOut(){
+  try{ if(state.accessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(state.accessToken,()=>{}); }catch(e){}
+  state.accessToken=null;state.googleConnected=false;state.googleCalendars=[];
+  state.lastUser=null;
+  store.del('ege_access_token');store.del('ege_user');
+  if(state.icsCalendars.some(c=>c.status==='ready')){enterApp();}
+  else{state.mode='none';showView('setup');}
+  updateHeader();
+  toast('Вы вышли из Google-аккаунта');
+}
+
+/* ================= настройки: обработчики ================= */
+function bindSettingsEvents(){
+  $('subjectsList').addEventListener('input',e=>{
+    const row=e.target.closest('.subject-row'); if(!row) return;
+    gatherSubjectsFromUI();
+    saveSettings();
+  });
+  $('subjectsList').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-del]'); if(!btn) return;
+    const idx=parseInt(btn.dataset.del);
+    if(state.SETTINGS.subjects.length<=1){ toast('Нужен хотя бы один предмет'); return; }
+    state.SETTINGS.subjects.splice(idx,1);
+    saveSettings(); renderSubjectsList();
+  });
+  $('addSubjectBtn').addEventListener('click',()=>{
+    gatherSubjectsFromUI();
+    state.SETTINGS.subjects.push({ id:'sub'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:'Новый предмет', prefixes:[], color:'#8A5CF6', goalHoursPerWeek:5, enabled:true });
+    saveSettings(); renderSubjectsList();
+  });
+  $('weekStartSelect').addEventListener('change',e=>{
+    state.SETTINGS.weekStartsOn=parseInt(e.target.value); saveSettings();
+    if(state.mode!=='none') loadStats();
+  });
+  $('dashboardWeeksInput').addEventListener('change',e=>{
+    state.SETTINGS.dashboardWeeks=Math.max(2,Math.min(24,parseInt(e.target.value)||8)); saveSettings();
+    if(state.mode!=='none') loadStats();
+  });
+  $('eventsLimitInput').addEventListener('change',e=>{
+    state.SETTINGS.eventsLimit=Math.max(10,Math.min(1000,parseInt(e.target.value)||200)); saveSettings();
+    if(state.mode!=='none'&&state.events.length){
+      renderAll(computeStats(state.events),{events:state.events,...state.skipped});
+    }
+  });
+  $('closeSettingsBtn').addEventListener('click',()=>{
+    gatherSubjectsFromUI(); saveSettings();
+    showView(state.mode==='none'?'setup':'app'); updateHeader();
+    if(state.mode!=='none') loadStats();
+  });
+  $('resetSettingsBtn').addEventListener('click',()=>{
+    if(!confirm('Сбросить все настройки к значениям по умолчанию?')) return;
+    state.SETTINGS=defaultSettings(); saveSettings();
+    renderSubjectsList(); fillSettingsControls();
+    if(state.mode!=='none') loadStats();
+  });
+  $('settingsBtn').addEventListener('click',()=>{
+    renderSubjectsList(); fillSettingsControls(); showView('settings');
+  });
+}
+
+/* ================= обработчики ================= */
+signInBtn.addEventListener('click',signInWithGoogle);
+themeBtn.addEventListener('click',()=>applyTheme(state.theme==='dark'?'light':'dark'));
+openIcalBtn.addEventListener('click',()=>icalPanel.classList.toggle('hidden'));
+addCalBtn.addEventListener('click',addByUrl);
+calUrlInput.addEventListener('keydown',e=>{if(e.key==='Enter')addByUrl();});
+fileBtn.addEventListener('click',()=>icsFileInput.click());
+icsFileInput.addEventListener('change',async()=>{
+  const f=icsFileInput.files&&icsFileInput.files[0];
+  await addByFile(f);
+  icsFileInput.value='';
+});
+openStatsBtn.addEventListener('click',enterApp);
+demoBtn.addEventListener('click',startDemo);
+manageBtn.addEventListener('click',()=>{
+  renderCalList();showView('setup');updateHeader();
+  icalPanel.classList.remove('hidden');
+});
+refreshBtn.addEventListener('click',loadStats);
+calendarSelect.addEventListener('change',loadStats);
+signOutBtn.addEventListener('click',signOut);
+
+/* ================= старт ================= */
+(async function init(){
+  initSettings();
+  applyTheme(store.get('ege_theme')||'light');
+  restoreIcsCals();
+  $('appVersion').textContent=APP_VERSION;
+  let storedUser=null;
+  try{ storedUser=JSON.parse(store.get('ege_user')||'null'); }catch(e){ storedUser=null; }
+  if(storedUser){ state.lastUser=storedUser; renderUser(storedUser); }
+  renderCalList();
+  if(state.icsCalendars.length){
+    await Promise.all(state.icsCalendars.map(loadIcsCalendar));
+    renderCalList();
+  }
+  bindSettingsEvents();
+  fillSettingsControls();
+  const ok=await probeStorage();
+  if(!ok)envWarn.classList.remove('hidden');
+  updateHeader();
+  showView('setup');
+  console.log('✓ ЕГЭ-Трекер готов: OAuth Google + iCal + демо + настройки');
+})();

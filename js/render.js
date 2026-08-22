@@ -1,0 +1,202 @@
+/* Весь рендер DOM */
+
+import { $, state, esc, fmtDur, plural, dFmt, dtFmt, themeVars, PALETTE } from './state.js';
+
+export function setLoading(isLoading,text){
+  state.loading=isLoading;
+  $('refreshBtn').disabled=isLoading;
+  $('calendarSelect').disabled=isLoading;
+  $('loadStatus').innerHTML=isLoading
+    ?`<span class="spinner"></span><span>${esc(text||'Загрузка…')}</span>`
+    :(text?`<span>✓ ${esc(text)}</span>`:'');
+}
+
+export function showView(v){
+  $('connectView').classList.toggle('hidden',v!=='setup');
+  $('appView').classList.toggle('hidden',v!=='app');
+  $('settingsView').classList.toggle('hidden',v!=='settings');
+}
+
+export function updateHeader(){
+  const hasUser = state.googleConnected || state.lastUser;
+  $('userBox').classList.toggle('hidden',!hasUser);
+  $('signOutBtn').classList.toggle('hidden',!hasUser);
+  $('settingsBtn').classList.remove('hidden');
+  const ready=state.icsCalendars.filter(c=>c.status==='ready').length;
+  const chip=$('statusChip'),text=$('statusText');
+  if(state.googleConnected){ chip.className='status-chip on'; text.textContent='Google подключен'; }
+  else if(state.mode==='demo'){ chip.className='status-chip demo'; text.textContent='Демо-режим'; }
+  else if(ready>0){ chip.className='status-chip on'; text.textContent=`${ready} ${plural(ready,'iCal-календарь','iCal-календаря','iCal-календарей')}`; }
+  else{ chip.className='status-chip'; text.textContent='Не подключено'; }
+  $('signInLabel').textContent=state.googleConnected?'Вы вошли — открыть статистику':(state.lastUser?`Продолжить, ${state.lastUser.given_name||state.lastUser.name||''}`:'Войти через Google');
+}
+
+export function renderUser(info){
+  $('userName').textContent=info.name||info.email||'Пользователь';
+  $('userEmail').textContent=info.email||'';
+  const avatar=$('userAvatar');
+  avatar.innerHTML='';
+  if(info.picture){
+    const img=new Image();
+    img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+    img.onload=()=>{avatar.innerHTML='';avatar.appendChild(img);};
+    img.onerror=()=>{avatar.textContent=(info.name||info.email||'?').charAt(0).toUpperCase();};
+    img.src=info.picture;
+  }else avatar.textContent=(info.name||info.email||'?').charAt(0).toUpperCase();
+}
+
+export function renderCalList(){
+  const calList=$('calList');
+  if(!state.icsCalendars.length){
+    calList.innerHTML='<div class="warn-note">iCal-календарей пока нет. Секретный адрес: Google Календарь → ⚙️ Настройки → календарь → «Интеграция календаря» → «Секретный адрес в формате iCal».</div>';
+  }else{
+    calList.innerHTML=state.icsCalendars.map((c,i)=>{
+      let st;
+      if(c.status==='loading')st='<span class="spinner"></span> Загрузка…';
+      else if(c.status==='ready')st=`✓ ${c.events.length} ${plural(c.events.length,'событие','события','событий')}`;
+      else if(c.status==='error')st=`<span class="err">✕ ${esc(c.error||'ошибка')}</span>`;
+      else st=c.url?'ожидает загрузки':'файл';
+      return `<div class="cal-item">
+        <span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span>
+        <div class="cal-info"><b>${esc(c.name)}</b><span>${st}</span></div>
+        <button class="icon-btn" data-del="${c.id}" title="Удалить" type="button">✕</button>
+      </div>`;
+    }).join('');
+  }
+  calList.querySelectorAll('.icon-btn[data-del]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      state.icsCalendars=state.icsCalendars.filter(c=>c.id!==btn.dataset.del);
+      persistIcsCals();
+      renderCalList();
+      if(!state.icsCalendars.some(c=>c.status==='ready')&&state.mode==='real'){
+        state.mode='none';showView('setup');updateHeader();
+      }
+    });
+  });
+}
+
+function persistIcsCals(){
+  try{ localStorage.setItem('ege_cals_v2',JSON.stringify(state.icsCalendars.filter(c=>c.url).map(c=>({id:c.id,name:c.name,url:c.url})))); }catch(e){}
+}
+
+export function buildSelector(prefer){
+  const prev=prefer||$('calendarSelect').value;
+  const opts=[];
+  if(state.googleConnected)state.googleCalendars.forEach(c=>opts.push({value:'gcal:'+c.id,label:c.summary+(c.primary?' (основной)':'')}));
+  state.icsCalendars.filter(c=>c.status==='ready').forEach(c=>opts.push({value:'ics:'+c.id,label:c.name}));
+  let html='';
+  if(opts.length>1)html+='<option value="__all__">📚 Все календари</option>';
+  html+=opts.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+  $('calendarSelect').innerHTML=html;
+  if([...$('calendarSelect').options].some(o=>o.value===prev))$('calendarSelect').value=prev;
+}
+
+export function renderSubjectsList(){
+  const list=$('subjectsList');
+  list.innerHTML=state.SETTINGS.subjects.map((s,i)=>`
+    <div class="subject-row" data-idx="${i}">
+      <input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета">
+      <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="префикс1:, префикс2:" title="Префиксы через запятую">
+      <input type="color" data-field="color" value="${esc(s.color)}" title="Цвет">
+      <input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю">
+      <label><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
+      <button class="del-btn" data-del="${i}" type="button" title="Удалить">✕</button>
+    </div>
+  `).join('');
+}
+
+export function fillSettingsControls(){
+  $('weekStartSelect').value=state.SETTINGS.weekStartsOn;
+  $('dashboardWeeksInput').value=state.SETTINGS.dashboardWeeks;
+  $('eventsLimitInput').value=state.SETTINGS.eventsLimit;
+}
+
+export function renderAll(stats,parsed){
+  const empty=stats.count===0;
+  $('statsArea').classList.toggle('hidden',empty);
+  $('emptyState').classList.toggle('hidden',!empty);
+  if(empty)return;
+  const lastSubj=stats.last?(state.SETTINGS.subjects.find(s=>s.id===stats.last.subjectId)||state.SETTINGS.subjects[state.SETTINGS.subjects.length-1]):null;
+  $('summaryGrid').innerHTML=`
+    <div class="sum-card"><div class="sum-label">Всего времени</div><div class="sum-value">${fmtDur(stats.totalH)}</div><div class="sum-sub">за всё время</div></div>
+    <div class="sum-card"><div class="sum-label">Событий прошло</div><div class="sum-value">${stats.count}</div><div class="sum-sub">${plural(stats.count,'событие','события','событий')}</div></div>
+    <div class="sum-card"><div class="sum-label">Средняя сессия</div><div class="sum-value">${fmtDur(stats.avg)}</div><div class="sum-sub">на одно занятие</div></div>
+    <div class="sum-card"><div class="sum-label">Последнее занятие</div><div class="sum-value" style="font-size:20px">${stats.last ? dtFmt.format(new Date(stats.last.end)) : '—'}</div><div class="sum-sub">${lastSubj ? esc(lastSubj.name) : ''}</div></div>`;
+  const enabledSubjects = state.SETTINGS.subjects.filter(s=>s.enabled);
+  $('catGrid').innerHTML=enabledSubjects.map(s=>{
+    const t=stats.totals[s.id]||{h:0,n:0};
+    const share=stats.totalH>0?Math.round(t.h/stats.totalH*100):0;
+    return `<div class="cat-card">
+      <div class="cat-top"><span class="dot" style="background:${esc(s.color)}"></span><span class="cat-name">${esc(s.name)}</span><span class="cat-count">${t.n} соб.</span></div>
+      <div class="cat-hours">${fmtDur(t.h)}</div>
+      <div class="cat-bar"><i style="width:${share}%;background:${esc(s.color)}"></i></div>
+      <div class="cat-share">${share}% всего времени</div>
+    </div>`;
+  }).join('');
+  const leader=(enabledSubjects.length?enabledSubjects:state.SETTINGS.subjects).reduce((a,b)=>(stats.totals[b.id]||{h:0}).h>(stats.totals[a.id]||{h:0}).h?b:a,state.SETTINGS.subjects[0]);
+  const period=stats.first?`${dFmt.format(new Date(stats.first.start))} — ${dFmt.format(new Date())}`:'—';
+  const last8=stats.weeks.reduce((s,w)=>s+state.SETTINGS.subjects.filter(s=>s.enabled).reduce((x,k)=>x+(w.hours[k.id]||0),0),0);
+  const leaderLabel = leader ? esc(leader.name) : '—';
+  const leaderColor = leader ? esc(leader.color) : 'var(--muted)';
+  $('highlights').innerHTML=`
+    <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">Период</span><b>${period}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">Лидирует</span><b style="color:${leaderColor}">${leaderLabel} · ${fmtDur((stats.totals[leader.id]||{h:0}).h)}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">За последние ${state.SETTINGS.dashboardWeeks} недель</span><b>${fmtDur(last8)}</b></div>`+
+    enabledSubjects.map(s=>{
+      const t=stats.totals[s.id]||{h:0,n:0};
+      return `<div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted);display:flex;align-items:center;gap:7px"><span class="dot" style="background:${esc(s.color)};width:8px;height:8px"></span>${esc(s.name)}</span><b>${t.n} ${plural(t.n,'занятие','занятия','занятий')}</b></div>`;
+    }).join('');
+  const sorted=[...parsed.events].sort((a,b)=>b.start-a.start);
+  const LIMIT=state.SETTINGS.eventsLimit;
+  $('eventsList').innerHTML=sorted.slice(0,LIMIT).map(ev=>{
+    const subj=state.SETTINGS.subjects.find(s=>s.id===ev.subjectId)||state.SETTINGS.subjects[state.SETTINGS.subjects.length-1];
+    return `<div class="ev-row">
+      <span class="ev-dot" style="background:${esc(subj.color)}"></span>
+      <div class="ev-main">
+        <div class="ev-title">${esc(ev.summary)}</div>
+        <div class="ev-meta">${dtFmt.format(new Date(ev.start))} · ${esc(subj.name)}</div>
+      </div>
+      <div class="ev-dur">${fmtDur(ev.hours)}</div>
+    </div>`;
+  }).join('')+
+    (sorted.length>LIMIT?`<div class="more-note">…и ещё ${sorted.length-LIMIT} ${plural(sorted.length-LIMIT,'событие','события','событий')}</div>`:'');
+  const parts=[];
+  if(parsed.skippedAllDay)parts.push(`<b>${parsed.skippedAllDay}</b> целодн. пропущено`);
+  if(parsed.skippedOngoing)parts.push(`<b>${parsed.skippedOngoing}</b> ещё идёт / впереди`);
+  if(parsed.skippedBad)parts.push(`<b>${parsed.skippedBad}</b> без времени`);
+  $('skippedNote').innerHTML=parts.length
+    ?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--muted)" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg> Не учтено: '+parts.join(' · ')
+    :'Учитываются только полностью завершившиеся события.';
+  renderChart(stats);
+}
+
+export function renderChart(stats){
+  if(!window.Chart)return;
+  try{
+    if(state.chartInstance)state.chartInstance.destroy();
+    const tv=themeVars();
+    const enabledSubjects=state.SETTINGS.subjects.filter(s=>s.enabled);
+    state.chartInstance=new Chart($('weekChart').getContext('2d'),{
+      type:'bar',
+      data:{
+        labels:stats.weeks.map(w=>w.label),
+        datasets:enabledSubjects.map(s=>({
+          label:esc(s.name),
+          data:stats.weeks.map(w=>+(w.hours[s.id]||0).toFixed(2)),
+          backgroundColor:esc(s.color),borderRadius:4,categoryPercentage:0.62,barPercentage:0.9
+        }))
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxHeight:6,padding:16,color:tv.muted,font:{family:'Inter',size:12,weight:'600'}}},
+          tooltip:{backgroundColor:tv.card,cornerRadius:10,padding:12,titleColor:tv.ink,bodyColor:tv.ink,titleFont:{family:'Inter'},bodyFont:{family:'Inter'},callbacks:{label:c=>` ${c.dataset.label}: ${fmtDur(c.parsed.y)}`}}
+        },
+        scales:{
+          x:{stacked:true,grid:{display:false},ticks:{color:tv.muted,font:{family:'Inter',size:10},maxRotation:0,autoSkip:false}},
+          y:{stacked:true,beginAtZero:true,border:{display:false},grid:{color:tv.line},ticks:{color:tv.muted,font:{family:'Inter',size:11},callback:v=>v+' ч'}}
+        }
+      }
+    });
+  }catch(e){console.error('Chart error:',e);}
+}
