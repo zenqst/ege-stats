@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ЕГЭ-Трекер — учёт времени подготовки</title>
+<title>EGE dashboard by zenqst — учёт времени подготовки к ЕГЭ</title>
+<meta name="description" content="EGE dashboard by zenqst — приложение для учёта времени подготовки к ЕГЭ: статистика занятий из Google Календаря, часы по предметам, цели, серии, сравнение периодов и достижения.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23181A20'/><rect x='6' y='14' width='5' height='12' rx='2' fill='%23F0534F'/><rect x='13' y='9' width='5' height='17' rx='2' fill='%232D6CDF'/><rect x='20' y='5' width='5' height='21' rx='2' fill='%2317B26A'/></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/500.css">
@@ -19,7 +20,7 @@
 <header>
   <div class="brand">
     <div class="brand-mark"><i></i><i></i><i></i></div>
-    <div class="brand-name">ЕГЭ-Трекер <span>/ время подготовки</span></div>
+    <div class="brand-name">EGE dashboard <span>by zenqst</span></div>
   </div>
   <div class="hdr-right">
     <button class="theme-btn" id="themeBtn" type="button" title="Тёмная тема">🌙</button>
@@ -38,8 +39,8 @@
   <!-- ======== SETUP ======== -->
   <section id="connectView">
     <div class="connect-card">
-      <h1>Сколько часов вы уже подготовились?</h1>
-      <p class="lead">Сервис находит все <b>прошедшие</b> события с определёнными префиксами и считает время по каждой категории.</p>
+      <h1>EGE dashboard by zenqst</h1>
+      <p class="lead">Приложение для учёта времени подготовки к ЕГЭ. Оно подключается к вашему Google Календарю в режиме «только чтение», находит прошедшие события по префиксам предметов и строит статистику: часы по предметам, прогресс к целям, серии занятий, сравнение периодов и достижения.</p>
 
       <div class="env-warn hidden" id="envWarn">
         ⚠️ Эта среда (встроенный предпросмотр / песочница / приватный режим) блокирует хранилище, которое нужно Google для входа — поэтому вход через Google здесь не сработает.
