@@ -1,4 +1,7 @@
-/* Генератор PNG-иконок приложения (без внешних зависимостей). */
+/* Генератор PNG-иконок приложения (без внешних зависимостей).
+   Геометрия повторяет favicon-SVG: тёмный скруглённый квадрат 32x32 (rx=8)
+   и три столбика, выровненных по низу: красный x=6 y=14 h=12, синий x=13 y=9 h=17,
+   зелёный x=20 y=5 h=21 (ширина 5, rx=2). Со сглаживанием (суперсэмплинг). */
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -29,12 +32,12 @@ function encodePng(w, h, px) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(w, 0);
   ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8;  // bit depth
-  ihdr[9] = 6;  // color type RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   const raw = Buffer.alloc((w * 4 + 1) * h);
   let o = 0;
   for (let y = 0; y < h; y++) {
-    raw[o++] = 0; // filter none
+    raw[o++] = 0;
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       raw[o++] = px[i];
@@ -56,31 +59,45 @@ function inRounded(x, y, l, t, r, b, rad) {
 }
 
 function genIcon(size, maskable) {
+  const SUB = 4;
   const px = new Uint8Array(size * size * 4);
-  const bg = [24, 26, 32, 255];
-  const radius = maskable ? 0 : Math.round(size * 0.19);
+  const bg = [24, 26, 32];
   const bars = [
-    { x: -0.235, w: 0.125, h: 0.55, c: [240, 83, 79] },
-    { x: 0, w: 0.125, h: 0.78, c: [45, 108, 223] },
-    { x: 0.235, w: 0.125, h: 0.62, c: [23, 178, 106] }
+    { l: 6, t: 14, w: 5, h: 12, c: [240, 83, 79] },
+    { l: 13, t: 9, w: 5, h: 17, c: [45, 108, 223] },
+    { l: 20, t: 5, w: 5, h: 21, c: [23, 178, 106] }
   ];
+  const S = size / 32;
+  const radius = (maskable ? 0 : 8) * S;
+  const k = maskable ? 0.78 : 1; // для maskable содержимое в безопасной зоне
+  const sc = (v) => 16 + (v - 16) * k;
+  const barR = 2 * k;
+
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let col = null;
-      if (inRounded(x, y, 0, 0, size, size, radius)) col = bg;
-      if (col) {
-        const base = Math.round(size * 0.12);
-        for (const b of bars) {
-          const l = (b.x - b.w / 2) * size, r = (b.x + b.w / 2) * size;
-          const hh = b.h * size;
-          if (inRounded(x, y, l, size - base - hh, r, size - base, b.w * size / 2)) {
-            col = b.c;
-            break;
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let sy = 0; sy < SUB; sy++) {
+        for (let sx = 0; sx < SUB; sx++) {
+          const X = x + (sx + 0.5) / SUB;
+          const Y = y + (sy + 0.5) / SUB;
+          let col = null;
+          if (inRounded(X, Y, 0, 0, size, size, radius)) col = bg;
+          if (col) {
+            for (const bar of bars) {
+              const l = sc(bar.l) * S, rr = sc(bar.l + bar.w) * S;
+              const t = sc(bar.t) * S, bb = sc(bar.t + bar.h) * S;
+              if (inRounded(X, Y, l, t, rr, bb, barR * S)) { col = bar.c; break; }
+            }
           }
+          if (col) { r += col[0]; g += col[1]; b += col[2]; a += 255; }
         }
       }
+      const n = SUB * SUB;
       const i = (y * size + x) * 4;
-      if (col) { px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = col[3]; }
+      px[i] = Math.round(r / n);
+      px[i + 1] = Math.round(g / n);
+      px[i + 2] = Math.round(b / n);
+      px[i + 3] = Math.round(a / n);
     }
   }
   return encodePng(size, size, px);
