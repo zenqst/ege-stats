@@ -1,7 +1,7 @@
 /* Весь рендер DOM */
 
 import { $, state, esc, fmtDur, plural, dFmt, dtFmt, themeVars, PALETTE } from './state.js';
-import { computeStreaks, heatmapCells, weekdayStats } from './stats.js';
+import { computeStreaks, heatmapCells, weekdayStats, computeComparison, computeAchievements } from './stats.js';
 
 export function setLoading(isLoading,text){
   state.loading=isLoading;
@@ -172,14 +172,22 @@ export function renderAll(stats,parsed){
     <div class="sum-card"><div class="sum-label">Средняя сессия</div><div class="sum-value">${fmtDur(stats.avg)}</div><div class="sum-sub">на одно занятие</div></div>
     <div class="sum-card"><div class="sum-label">Последнее занятие</div><div class="sum-value" style="font-size:20px">${stats.last ? dtFmt.format(new Date(stats.last.end)) : '—'}</div><div class="sum-sub">${lastSubj ? esc(lastSubj.name) : ''}</div></div>`;
   const enabledSubjects = state.SETTINGS.subjects.filter(s=>s.enabled);
+  const curWeek=stats.weeks[stats.weeks.length-1];
   $('catGrid').innerHTML=enabledSubjects.map(s=>{
     const t=stats.totals[s.id]||{h:0,n:0};
     const share=stats.totalH>0?Math.round(t.h/stats.totalH*100):0;
+    const goal=Number(s.goalHoursPerWeek)||0;
+    const curH=curWeek?(curWeek.hours[s.id]||0):0;
+    const goalPct=goal>0?Math.min(100,Math.round(curH/goal*100)):0;
     return `<div class="cat-card">
       <div class="cat-top"><span class="dot" style="background:${esc(s.color)}"></span><span class="cat-name">${esc(s.name)}</span><span class="cat-count">${t.n} соб.</span></div>
       <div class="cat-hours">${fmtDur(t.h)}</div>
       <div class="cat-bar"><i style="width:${share}%;background:${esc(s.color)}"></i></div>
-      <div class="cat-share" title="Доля предмета в общем времени занятий">${share}% от общего времени</div>
+      <div class="cat-share">${share}% от общего времени</div>
+      ${goal>0?`<div class="cat-goal">
+        <div class="goal-bar"><i style="width:${goalPct}%;background:${esc(s.color)}"></i></div>
+        <div class="goal-txt">${goalPct>=100?'✓ ':''}${fmtDur(curH)} / ${fmtDur(goal)} за неделю</div>
+      </div>`:''}
     </div>`;
   }).join('');
   if(window.matchMedia('(min-width:640px)').matches){
@@ -188,7 +196,6 @@ export function renderAll(stats,parsed){
   }else{
     $('catGrid').style.gridTemplateColumns='';
   }
-  $('catGridNote').textContent='ℹ️ Проценты — доля предмета в общем времени всех занятий за период.';
   const leader=(enabledSubjects.length?enabledSubjects:state.SETTINGS.subjects).reduce((a,b)=>(stats.totals[b.id]||{h:0}).h>(stats.totals[a.id]||{h:0}).h?b:a,state.SETTINGS.subjects[0]);
   const period=stats.first?`${dFmt.format(new Date(stats.first.start))} — ${dFmt.format(new Date())}`:'—';
   const last8=stats.weeks.reduce((s,w)=>s+state.SETTINGS.subjects.filter(s=>s.enabled).reduce((x,k)=>x+(w.hours[k.id]||0),0),0);
@@ -226,6 +233,8 @@ export function renderAll(stats,parsed){
   renderChart(stats);
   renderStreak(parsed.events);
   renderWeekdays(parsed.events);
+  renderCompare(parsed.events);
+  renderAchievements(parsed.events);
 }
 
 const DAY=864e5;
@@ -282,6 +291,43 @@ export function renderWeekdays(events){
         </div>`).join('')}
     </div>
     <div class="wd-note">${totalN} ${plural(totalN,'занятие','занятия','занятий')}</div>`;
+}
+
+export function renderCompare(events){
+  const c=computeComparison(events,state.comparePeriod||'week');
+  const sign=v=>v>0?'+'+v+'%':v+'%';
+  const rows=c.subjects.map(s=>{
+    const cls=s.delta>0?'up':(s.delta<0?'down':'flat');
+    const val=s.cur>0?fmtDur(s.cur):'—';
+    const d=s.prev>0?sign(s.delta):(s.cur>0?'новое':'—');
+    return `<div class="cmp-row">
+      <span class="cmp-name"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</span>
+      <b>${val}</b>
+      <span class="cmp-delta ${cls}">${d}</span>
+    </div>`;
+  }).join('');
+  $('compareBody').innerHTML=`
+    <div class="cmp-total">
+      <span>Сейчас: <b>${fmtDur(c.cur)}</b></span>
+      <span class="cmp-delta ${c.delta>0?'up':(c.delta<0?'down':'flat')}">${c.prev>0?sign(c.delta):(c.cur>0?'новое':'—')}</span>
+      <span class="cmp-prev">Было: ${fmtDur(c.prev)}</span>
+    </div>
+    ${rows}`;
+}
+
+export function renderAchievements(events){
+  const list=computeAchievements(events);
+  const n=list.filter(a=>a.unlocked).length;
+  $('achievementsCard').innerHTML=`
+    <h2>Достижения <span class="ach-count">${n} / ${list.length}</span></h2>
+    <div class="ach-grid">
+      ${list.map(a=>`
+        <div class="ach ${a.unlocked?'on':''}" title="${esc(a.desc)}">
+          <div class="ach-ic">${a.unlocked?'🏆':'🔒'}</div>
+          <div class="ach-title">${esc(a.title)}</div>
+          <div class="ach-desc">${esc(a.desc)}</div>
+        </div>`).join('')}
+    </div>`;
 }
 
 export function renderChart(stats){

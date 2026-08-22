@@ -101,7 +101,18 @@
         <label class="field-label" for="calendarSelect">Календарь</label>
         <select class="input" id="calendarSelect"></select>
       </div>
+      <div class="seg" id="periodSeg" title="Период для сравнения">
+        <button type="button" data-p="week" class="on">Неделя</button>
+        <button type="button" data-p="month">Месяц</button>
+      </div>
       <button class="btn ghost small" id="manageBtn" type="button" style="margin-bottom:1px">Подключения</button>
+      <div class="export-wrap">
+        <button class="btn ghost small" id="exportBtn" type="button" style="margin-bottom:1px">⤓ Экспорт</button>
+        <div class="export-menu hidden" id="exportMenu">
+          <button type="button" data-f="csv">CSV (Excel)</button>
+          <button type="button" data-f="json">JSON (отчёт)</button>
+        </div>
+      </div>
       <button class="btn small" id="refreshBtn" type="button" style="margin-bottom:1px">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Обновить
@@ -112,7 +123,6 @@
     <div id="statsArea">
       <div class="summary-grid" id="summaryGrid"></div>
       <div class="cat-grid" id="catGrid"></div>
-      <div class="note-line" id="catGridNote" style="margin-top:0"></div>
       <div class="grid-2">
         <div class="card">
           <h2>Часы по неделям <span style="font-weight:500;color:var(--muted);font-size:12px">(последние 8 недель)</span></h2>
@@ -121,12 +131,17 @@
         <div class="card">
           <h2>Итоги</h2>
           <div id="highlights" style="display:flex;flex-direction:column;gap:14px;font-size:14px"></div>
+          <div class="compare-block">
+            <div class="compare-head">Сравнение с прошлым периодом</div>
+            <div id="compareBody"></div>
+          </div>
         </div>
       </div>
       <div class="grid-2">
         <div class="card" id="streakCard"></div>
         <div class="card" id="weekdaysCard"></div>
       </div>
+      <div class="card" id="achievementsCard"></div>
       <div class="card">
         <h2>Прошедшие события</h2>
         <div class="ev-list" id="eventsList"></div>
@@ -196,7 +211,7 @@
 
 <footer>
   <div>Данные обрабатываются в вашем браузере и уходят только в Google Calendar API (чтение).</div>
-  <div>Версия <span id="appVersion"></span> · Powered by <a href="https://zenqst.tech" target="_blank" rel="noopener noreferrer">zenqst.tech</a></div>
+  <div>Версия <span id="appVersion"></span> · Powered by <a href="https://zenqst.tech" target="_blank" rel="noopener noreferrer">zenqst.tech</a> · <a href="policy/">Политика конфиденциальности</a> · <a href="tos/">Условия использования</a></div>
 </footer>
 <div id="toast"></div>
 

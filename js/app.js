@@ -1,8 +1,8 @@
 /* Точка входа: состояние, действия, обработчики */
 
-import { $, state, store, plural, APP_VERSION } from './state.js';
+import { $, state, store, plural, dtFmt, fmtDur, APP_VERSION } from './state.js';
 import { initSettings, saveSettings, defaultSettings, gatherSubjectsFromUI } from './settings.js';
-import { computeStats, makeDemoEvents } from './stats.js';
+import { computeStats, makeDemoEvents, computeStreaks, weekdayStats, computeAchievements, computeComparison } from './stats.js';
 import {
   probeStorage, fetchUserInfo, fetchCalendarList, fetchCalendarColors, fetchAllEvents, parseGoogleItems,
   loadIcsCalendar, makeId, restoreIcsCals, saveIcsCals, mapAuthError, requestToken,
@@ -32,12 +32,15 @@ window.addEventListener('error', e => console.error('[ЕГЭ-Трекер]', e.m
 window.addEventListener('unhandledrejection', e => console.error('[ЕГЭ-Трекер]', e.reason));
 
 /* ================= перенос настроек между устройствами ================= */
-function downloadJson(name,obj){
-  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+function downloadBlob(name,content,mime){
+  const blob=new Blob([content],{type:mime});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function downloadJson(name,obj){
+  downloadBlob(name,JSON.stringify(obj,null,2),'application/json');
 }
 function exportSettings(){
   const data={
@@ -100,6 +103,49 @@ function parseShareHash(){
     history.replaceState(null,'',location.pathname+location.search);
     return true;
   }catch(e){ console.warn('Плохая ссылка с настройками:',e); return false; }
+}
+
+/* ================= экспорт отчёта ================= */
+function subjectName(id){ return (state.SETTINGS.subjects.find(s=>s.id===id)||{name:'?'}).name; }
+function csvEscape(v){
+  const s=String(v==null?'':v);
+  return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function exportCsv(){
+  if(!state.events.length){ toast('Нет событий для экспорта'); return; }
+  const rows=[['Дата начала','Дата конца','Название','Предмет','Часы']];
+  [...state.events].sort((a,b)=>a.start-b.start).forEach(e=>{
+    rows.push([dtFmt.format(new Date(e.start)),dtFmt.format(new Date(e.end)),e.summary,subjectName(e.subjectId),e.hours.toFixed(2)]);
+  });
+  const stats=computeStats(state.events);
+  rows.push([],['Предмет','Часов','Занятий','%']);
+  state.SETTINGS.subjects.filter(s=>s.enabled).forEach(s=>{
+    const t=stats.totals[s.id]||{h:0,n:0};
+    rows.push([s.name,t.h.toFixed(2),String(t.n),stats.totalH>0?Math.round(t.h/stats.totalH*100)+'%':'0%']);
+  });
+  const csv='\uFEFF'+rows.map(r=>r.map(csvEscape).join(';')).join('\r\n');
+  downloadBlob('ege-report.csv',csv,'text/csv;charset=utf-8');
+  toast('CSV-отчёт скачан');
+}
+function exportJson(){
+  if(!state.events.length){ toast('Нет событий для экспорта'); return; }
+  const stats=computeStats(state.events);
+  const report={
+    exportedAt:new Date().toISOString(),
+    version:APP_VERSION,
+    settings:state.SETTINGS,
+    totals:stats.totals,
+    totalHours:stats.totalH,
+    count:stats.count,
+    weeks:stats.weeks,
+    streaks:computeStreaks(state.events),
+    weekdays:weekdayStats(state.events),
+    achievements:computeAchievements(state.events),
+    comparison:computeComparison(state.events,state.comparePeriod||'week'),
+    events:state.events
+  };
+  downloadBlob('ege-report.json',JSON.stringify(report,null,2),'application/json');
+  toast('JSON-отчёт скачан');
 }
 
 /* ================= тема ================= */
@@ -371,6 +417,26 @@ manageBtn.addEventListener('click',()=>{
 refreshBtn.addEventListener('click',loadStats);
 calendarSelect.addEventListener('change',loadStats);
 signOutBtn.addEventListener('click',signOut);
+$('periodSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-p]'); if(!b)return;
+  $('periodSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  state.comparePeriod=b.dataset.p;
+  if(state.mode!=='none'&&state.events.length){
+    renderAll(computeStats(state.events),{events:state.events,...state.skipped});
+  }
+});
+$('exportBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  $('exportMenu').classList.toggle('hidden');
+});
+$('exportMenu').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-f]'); if(!b)return;
+  $('exportMenu').classList.add('hidden');
+  if(b.dataset.f==='csv')exportCsv(); else exportJson();
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.export-wrap'))$('exportMenu').classList.add('hidden');
+});
 $('exportBtn').addEventListener('click',exportSettings);
 $('importBtn').addEventListener('click',()=>$('importFileInput').click());
 $('importFileInput').addEventListener('change',e=>{

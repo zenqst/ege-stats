@@ -97,6 +97,75 @@ export function weekdayStats(events){
   return seq.map(dow=>({dow,label:names[dow],h:totals[dow].h,n:totals[dow].n,pct:Math.round(totals[dow].h/totalH*100)}));
 }
 
+/* ================= сравнение периодов ================= */
+export function computeComparison(events, period){
+  const now=new Date(),DAY=864e5;
+  let curStart,prevStart,prevEnd;
+  if(period==='month'){
+    curStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+    prevStart=new Date(now.getFullYear(),now.getMonth()-1,1).getTime();
+    prevEnd=curStart-1;
+  }else{
+    const shift=(now.getDay()+7-state.SETTINGS.weekStartsOn)%7;
+    const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-shift);
+    curStart=d.getTime();
+    prevStart=curStart-7*DAY;
+    prevEnd=curStart-1;
+  }
+  const curEnd=now.getTime();
+  const total={cur:0,prev:0};
+  const sums={};
+  for(const s of state.SETTINGS.subjects.filter(x=>x.enabled))sums[s.id]={cur:0,prev:0};
+  for(const ev of events){
+    let tag=null;
+    if(ev.start>=curStart&&ev.end<=curEnd)tag='cur';
+    else if(ev.start>=prevStart&&ev.end<=prevEnd)tag='prev';
+    if(!tag)continue;
+    total[tag]+=ev.hours;
+    if(sums[ev.subjectId])sums[ev.subjectId][tag]+=ev.hours;
+  }
+  const pct=(c,p)=>(p>0?Math.round((c-p)/p*100):(c>0?100:0));
+  const subjects=state.SETTINGS.subjects.filter(x=>x.enabled).map(s=>({
+    id:s.id,name:s.name,color:s.color,cur:sums[s.id].cur,prev:sums[s.id].prev,delta:pct(sums[s.id].cur,sums[s.id].prev)
+  }));
+  return {cur:total.cur,prev:total.prev,delta:pct(total.cur,total.prev),subjects};
+}
+
+/* ================= достижения ================= */
+export function computeAchievements(events){
+  const totalH=events.reduce((s,e)=>s+e.hours,0);
+  const count=events.length;
+  const st=computeStreaks(events);
+  const byDay={};
+  for(const ev of events){
+    const d=new Date(ev.start);d.setHours(0,0,0,0);
+    const k=Math.floor(d.getTime()/DAY);
+    (byDay[k]=byDay[k]||new Set()).add(ev.subjectId);
+  }
+  const enabled=new Set(state.SETTINGS.subjects.filter(s=>s.enabled).map(s=>s.id));
+  const allDay=Object.values(byDay).some(set=>enabled.size>0&&[...enabled].every(id=>set.has(id)));
+  const morning=events.some(ev=>new Date(ev.start).getHours()<9);
+  const weeks=buildWeeks();
+  let maxWeekH=0;
+  for(const w of weeks){
+    const h=state.SETTINGS.subjects.reduce((s2,k)=>s2+(w.hours[k.id]||0),0);
+    if(h>maxWeekH)maxWeekH=h;
+  }
+  return [
+    {id:'h10',title:'Первые 10 часов',desc:'Суммарно 10 часов занятий',unlocked:totalH>=10},
+    {id:'h100',title:'100 часов',desc:'Суммарно 100 часов занятий',unlocked:totalH>=100},
+    {id:'h500',title:'500 часов',desc:'Суммарно 500 часов занятий',unlocked:totalH>=500},
+    {id:'s50',title:'50 занятий',desc:'Провести 50 занятий',unlocked:count>=50},
+    {id:'s200',title:'200 занятий',desc:'Провести 200 занятий',unlocked:count>=200},
+    {id:'st3',title:'Серия: 3 дня',desc:'Заниматься 3 дня подряд',unlocked:st.longest>=3},
+    {id:'st7',title:'Серия: 7 дней',desc:'Заниматься 7 дней подряд',unlocked:st.longest>=7},
+    {id:'st14',title:'Серия: 14 дней',desc:'Заниматься 14 дней подряд',unlocked:st.longest>=14},
+    {id:'all',title:'Все предметы за день',desc:'Позаниматься по всем предметам в один день',unlocked:allDay},
+    {id:'morning',title:'Ранняя пташка',desc:'Занятие до 9:00',unlocked:morning},
+    {id:'week20',title:'Неделя-марафон',desc:'20+ часов за одну неделю',unlocked:maxWeekH>=20}
+  ];
+}
+
 /* ================= демо ================= */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
