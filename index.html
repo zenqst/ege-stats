@@ -206,8 +206,15 @@
       </div>
 
       <h2 style="margin-top:32px">Настройки на других устройствах</h2>
-      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:-12px;margin-bottom:14px">
-        База данных не нужна — настройки занимают килобайты. Перенесите их файлом или ссылкой.
+      <div class="sync-box">
+        <div class="sync-info">
+          <b>Синхронизация через Google Диск</b>
+          <p id="syncStatusText">Синхронизация выключена (нужен вход через Google)</p>
+        </div>
+        <button class="btn ghost small" id="syncBtn" type="button">Включить</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:-6px;margin-bottom:14px">
+        Настройки хранятся в вашем Google Диске (папка «EGE dashboard») и автоматически подтягиваются на других устройствах под тем же аккаунтом. Без сервера и базы данных.
       </p>
       <div class="btn-row" style="margin-top:2px">
         <button class="btn ghost small" id="exportBtn" type="button">💾 Экспорт в файл</button>

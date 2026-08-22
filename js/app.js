@@ -1,8 +1,9 @@
 /* Точка входа: состояние, действия, обработчики */
 
 import { $, state, store, plural, dtFmt, fmtDur, APP_VERSION } from './state.js';
-import { initSettings, saveSettings, defaultSettings, gatherSubjectsFromUI } from './settings.js';
+import { initSettings, saveSettings, defaultSettings, gatherSubjectsFromUI, setOnSave } from './settings.js';
 import { computeStats, makeDemoEvents, computeStreaks, weekdayStats, computeAchievements, computeComparison } from './stats.js';
+import { hasDriveScope, pullSettings, pushSettings } from './sync.js';
 import {
   probeStorage, fetchUserInfo, fetchCalendarList, fetchCalendarColors, fetchAllEvents, parseGoogleItems,
   loadIcsCalendar, makeId, restoreIcsCals, saveIcsCals, mapAuthError, requestToken,
@@ -174,6 +175,89 @@ window.addEventListener('appinstalled',()=>{
   toast('Приложение установлено');
 });
 
+/* ================= синхронизация настроек (Google Диск) ================= */
+let syncTimer = null;
+function renderSyncStatus(){
+  const st=$('syncStatusText'), btn=$('syncBtn');
+  if(!st||!btn)return;
+  const map={
+    off:['Синхронизация выключена (нужен вход через Google)','Включить'],
+    scope:['Синхронизация требует доступ к Google Диску','Включить'],
+    syncing:['Синхронизируем…',''],
+    on:['Синхронизация включена — настройки хранятся в вашем Google Диске','Синхронизировать сейчас'],
+    error:['Синхронизация не удалась — попробуйте ещё раз','Повторить']
+  };
+  const m=map[state.syncStatus]||map.off;
+  st.textContent=m[0];
+  btn.textContent=m[1];
+  btn.classList.toggle('hidden',!m[1]);
+  btn.disabled=state.syncStatus==='syncing';
+}
+async function enableSync(){
+  if(!state.googleConnected){ state.syncStatus='off'; renderSyncStatus(); return; }
+  if(!hasDriveScope()){ state.syncStatus='scope'; renderSyncStatus(); return; }
+  state.syncStatus='syncing'; renderSyncStatus();
+  try{
+    const remote=await pullSettings();
+    const localTs=parseInt(store.get('ege_settings_local_ts')||'0',10);
+    if(remote&&(!localTs||remote.modified>localTs)){
+      state.syncBusy=true;
+      if(remote.data.settings&&remote.data.settings.subjects){
+        state.SETTINGS=remote.data.settings;
+        saveSettings();
+      }
+      if(remote.data.theme)applyTheme(remote.data.theme);
+      state.syncBusy=false;
+      renderSubjectsList(); fillSettingsControls();
+      if(state.mode!=='none')loadStats();
+      toast('Настройки синхронизированы с Диска');
+    }
+    state.syncStatus='on';
+  }catch(e){
+    console.warn('[ЕГЭ-Трекер] sync pull:',e);
+    state.syncStatus='error';
+  }
+  renderSyncStatus();
+}
+function queueSyncPush(){
+  if(!state.googleConnected||state.syncStatus!=='on'||state.syncBusy)return;
+  store.set('ege_settings_local_ts',String(Date.now()));
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(async()=>{
+    try{
+      state.syncBusy=true;
+      await pushSettings();
+      state.syncStatus='on';
+    }catch(e){
+      console.warn('[ЕГЭ-Трекер] sync push:',e);
+      state.syncStatus='error';
+    }finally{
+      state.syncBusy=false;
+      renderSyncStatus();
+    }
+  },1500);
+}
+setOnSave(()=>queueSyncPush());
+$('syncBtn').addEventListener('click',async()=>{
+  if(state.syncStatus==='scope'||!hasDriveScope()){
+    signInBtn.disabled=true;
+    try{
+      state.accessToken=await requestToken(true);
+      store.set('ege_access_token',state.accessToken);
+      await enableSync();
+      updateHeader();
+    }catch(err){
+      toast(mapAuthError(err));
+      state.syncStatus='scope';
+    }finally{
+      signInBtn.disabled=false;
+      renderSyncStatus();
+    }
+  }else{
+    await enableSync();
+  }
+});
+
 /* ================= тема ================= */
 function applyTheme(theme){
   state.theme=theme;
@@ -304,6 +388,7 @@ async function signInWithGoogle(){
     state.googleConnected=true;
     state.lastUser=null;
     enterApp();
+    enableSync();
     toast(info&&info.given_name?`Добро пожаловать, ${info.given_name}!`:'Вход выполнен');
   }catch(err){
     console.error(err);
@@ -318,7 +403,7 @@ async function signInWithGoogle(){
 function signOut(){
   try{ if(state.accessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(state.accessToken,()=>{}); }catch(e){}
   state.accessToken=null;state.googleConnected=false;state.googleCalendars=[];
-  state.lastUser=null;
+  state.lastUser=null;state.syncStatus='off';
   store.del('ege_access_token');store.del('ege_access_token_exp');store.del('ege_user');
   if(state.icsCalendars.some(c=>c.status==='ready')){enterApp();}
   else{state.mode='none';showView('setup');}
@@ -490,6 +575,7 @@ async function restoreSession(){
     state.calendarColors=await fetchCalendarColors();
     state.googleConnected=true;
     enterApp();
+    enableSync();
     return true;
   }catch(e){
     console.warn('Сессию восстановить не удалось (вход по клику):',e);

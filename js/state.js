@@ -10,9 +10,9 @@ export const store = {
 export const $ = id => document.getElementById(id);
 
 export const GOOGLE_CLIENT_ID = '791069531610-v4fuv772sld5q48kigj5p3i3ec09n1v1.apps.googleusercontent.com';
-export const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly openid email profile';
+export const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly openid email profile https://www.googleapis.com/auth/drive.file';
 export const API = 'https://www.googleapis.com/calendar/v3';
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 export const PALETTE = ['#F0534F','#2D6CDF','#17B26A','#E5A50A','#8A5CF6','#12B5CB'];
 export const DEFAULT_SUBJECTS = [
   { id:'rus', name:'Русский', prefixes:['русский:'], match:'prefix', calendarColors:[], color:'#F0534F', goalHoursPerWeek:7, enabled:true },
@@ -35,7 +35,9 @@ export const state = {
   theme: 'light',
   lastUser: null,
   calendarColors: null,
-  comparePeriod: 'week'
+  comparePeriod: 'week',
+  syncStatus: 'off',
+  syncBusy: false
 };
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
