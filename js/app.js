@@ -153,6 +153,7 @@ let deferredPrompt=null;
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js').catch(e=>console.warn('[ЕГЭ-Трекер] SW:',e));
+    navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
   });
 }
 window.addEventListener('beforeinstallprompt',e=>{

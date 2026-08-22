@@ -1,5 +1,7 @@
-/* Service Worker: офлайн-кэш приложения */
-const CACHE = 'ege-v1';
+/* Service Worker: офлайн-кэш приложения.
+   Имя кэша автоматически привязано к APP_VERSION из js/state.js.
+   Стратегия: network-first для навигации, stale-while-revalidate для своей статики,
+   cache-first для CDN. Google API и вход не кэшируются. */
 const SHELL = [
   './',
   './manifest.webmanifest',
@@ -15,22 +17,36 @@ const SHELL = [
   './icons/icon-maskable-512.png'
 ];
 
+let cacheName = null;
+
+async function resolveCacheName() {
+  if (cacheName) return cacheName;
+  let ver = 'dev';
+  try {
+    const res = await fetch('./js/state.js', { cache: 'no-store' });
+    const text = await res.text();
+    const m = text.match(/APP_VERSION\s*=\s*'([^']+)'/);
+    if (m) ver = m[1];
+  } catch (e) { /* офлайн — оставляем dev */ }
+  cacheName = 'ege-' + ver;
+  return cacheName;
+}
+
 const canCache = (url) => url.origin === location.origin || url.hostname === 'cdn.jsdelivr.net';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => c.addAll(SHELL))
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const name = await resolveCacheName();
+    const c = await caches.open(name);
+    await c.addAll(SHELL);
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('ege-') && k !== name).map((k) => caches.delete(k)));
+    self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', (e) => {
@@ -39,29 +55,44 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (!canCache(url)) return;
 
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./', copy));
-          return res;
-        })
-        .catch(() => caches.match('./'))
-    );
-    return;
-  }
+  e.respondWith((async () => {
+    const name = await resolveCacheName();
+    const c = await caches.open(name);
+    const isCDN = url.hostname === 'cdn.jsdelivr.net';
 
-  e.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
+    if (req.mode === 'navigate') {
+      try {
+        const res = await fetch(req);
+        const copy = res.clone();
+        await c.put('./', copy);
+        return res;
+      } catch (err) {
+        const hit = await c.match('./');
+        return hit || Response.error();
+      }
+    }
+
+    if (isCDN) {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && res.ok) {
+        const copy = res.clone();
+        await c.put(req, copy);
+      }
+      return res;
+    }
+
+    const cached = await c.match(req);
+    const network = fetch(req)
+      .then(async (res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          await c.put(req, copy);
         }
         return res;
-      });
-    })
-  );
+      })
+      .catch(() => cached);
+    return cached || network;
+  })());
 });
