@@ -7,11 +7,6 @@ const DRIVE = 'https://www.googleapis.com/drive/v3';
 const FOLDER_NAME = 'EGE dashboard';
 const FILE_NAME = 'ege-settings.json';
 
-export function hasDriveScope(){
-  return !!(window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.hasGrantedScope &&
-    state.accessToken && google.accounts.oauth2.hasGrantedScope(state.accessToken, 'https://www.googleapis.com/auth/drive.file'));
-}
-
 async function driveFetch(url, opts){
   const res = await fetch(url, {
     ...opts,
@@ -51,7 +46,6 @@ async function findFile(folderId){
 }
 
 export async function pullSettings(){
-  if (!hasDriveScope()) return null;
   const folderId = await ensureFolder();
   const f = await findFile(folderId);
   if (!f) return null;
@@ -64,7 +58,6 @@ export async function pullSettings(){
 }
 
 export async function pushSettings(){
-  if (!hasDriveScope()) return false;
   const folderId = await ensureFolder();
   const f = await findFile(folderId);
   const payload = JSON.stringify({ updatedAt: Date.now(), settings: state.SETTINGS, theme: state.theme });

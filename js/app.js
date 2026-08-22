@@ -3,7 +3,7 @@
 import { $, state, store, plural, dtFmt, fmtDur, APP_VERSION } from './state.js';
 import { initSettings, saveSettings, defaultSettings, gatherSubjectsFromUI, setOnSave } from './settings.js';
 import { computeStats, makeDemoEvents, computeStreaks, weekdayStats, computeAchievements, computeComparison } from './stats.js';
-import { hasDriveScope, pullSettings, pushSettings } from './sync.js';
+import { pullSettings, pushSettings } from './sync.js';
 import {
   probeStorage, fetchUserInfo, fetchCalendarList, fetchCalendarColors, fetchAllEvents, parseGoogleItems,
   loadIcsCalendar, makeId, restoreIcsCals, saveIcsCals, mapAuthError, requestToken,
@@ -193,9 +193,12 @@ function renderSyncStatus(){
   btn.classList.toggle('hidden',!m[1]);
   btn.disabled=state.syncStatus==='syncing';
 }
+function isScopeError(e){
+  const msg=String(e&&e.message||e||'');
+  return /403|401|insufficient|permission|access_denied|unauthorized|invalid_grant|scope/i.test(msg);
+}
 async function enableSync(){
   if(!state.googleConnected){ state.syncStatus='off'; renderSyncStatus(); return; }
-  if(!hasDriveScope()){ state.syncStatus='scope'; renderSyncStatus(); return; }
   state.syncStatus='syncing'; renderSyncStatus();
   try{
     const remote=await pullSettings();
@@ -215,7 +218,7 @@ async function enableSync(){
     state.syncStatus='on';
   }catch(e){
     console.warn('[ЕГЭ-Трекер] sync pull:',e);
-    state.syncStatus='error';
+    state.syncStatus=isScopeError(e)?'scope':'error';
   }
   renderSyncStatus();
 }
@@ -257,26 +260,24 @@ $('syncBtn').addEventListener('click',async()=>{
     showView('setup');
     return;
   }
-  if(!hasDriveScope()){
-    if(!await waitForGsi()){ toast('Библиотека Google ещё не загрузилась — попробуйте ещё раз'); return; }
-    signInBtn.disabled=true;
-    state.syncStatus='syncing'; renderSyncStatus();
-    try{
-      state.accessToken=await withTimeout(requestToken(true),30000);
-      store.set('ege_access_token',state.accessToken);
-      await enableSync();
-      updateHeader();
-      toast('Доступ к Google Диску подключён');
-    }catch(err){
-      console.warn('[ЕГЭ-Трекер] sync scope:',err);
-      toast(mapAuthError(err));
-      state.syncStatus='scope';
-    }finally{
-      signInBtn.disabled=false;
-      renderSyncStatus();
-    }
-  }else{
+  await enableSync();
+  if(state.syncStatus!=='scope')return;
+  if(!await waitForGsi()){ toast('Библиотека Google ещё не загрузилась — попробуйте ещё раз'); return; }
+  signInBtn.disabled=true;
+  state.syncStatus='syncing'; renderSyncStatus();
+  try{
+    state.accessToken=await withTimeout(requestToken(true),30000);
+    store.set('ege_access_token',state.accessToken);
     await enableSync();
+    updateHeader();
+    if(state.syncStatus==='on')toast('Синхронизация включена');
+  }catch(err){
+    console.warn('[ЕГЭ-Трекер] sync scope:',err);
+    toast(mapAuthError(err));
+    state.syncStatus='scope';
+  }finally{
+    signInBtn.disabled=false;
+    renderSyncStatus();
   }
 });
 
