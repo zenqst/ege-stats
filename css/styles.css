@@ -76,6 +76,10 @@ footer a{color:inherit;text-decoration:underline}
 .connect-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:44px;max-width:720px;margin:24px auto 0;box-shadow:var(--shadow)}
 .connect-card h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
 .connect-card .lead{color:var(--muted);font-size:15px;margin-top:10px;line-height:1.6}
+.purpose-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px}
+.purpose-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.purpose-box ul{margin:0;padding-left:20px}
+.purpose-box li{font-size:13px;color:var(--muted);line-height:1.7}
 .entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
 .entry-card{font-family:inherit;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s,box-shadow .15s}
 .entry-card:hover{border-color:var(--muted);transform:translateY(-2px);box-shadow:var(--shadow)}
