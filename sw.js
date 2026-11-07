@@ -1,6 +1,6 @@
 /* Service Worker: офлайн-кэш приложения.
    Имя кэша автоматически привязано к APP_VERSION из js/state.js.
-   Стратегия: network-first для навигации, stale-while-revalidate для своей статики,
+   Стратегия: network-first для навигации, network-first для своей статики,
    cache-first для CDN. Google API и вход не кэшируются. */
 const SHELL = [
   './',
@@ -83,16 +83,12 @@ self.addEventListener('fetch', (e) => {
       return res;
     }
 
-    const cached = await c.match(req);
-    const network = fetch(req)
-      .then(async (res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          await c.put(req, copy);
-        }
-        return res;
-      })
-      .catch(() => cached);
-    return cached || network;
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res && res.ok) await c.put(req, res.clone());
+      return res;
+    } catch (err) {
+      return (await c.match(req)) || Response.error();
+    }
   })());
 });
