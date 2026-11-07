@@ -338,7 +338,7 @@ export function renderAchievements(events){
           <div class="ach-title">${esc(a.title)}</div>
           <div class="ach-desc">${esc(a.desc)}</div>
         </div>`;
-  const shown=[...list].sort((a,b)=>Number(b.unlocked)-Number(a.unlocked));
+  const shown=[...list].sort((a,b)=>Number(a.unlocked)-Number(b.unlocked));
   $('achievementsCard').innerHTML=`
     <h2>Достижения <span class="ach-count">${n} / ${list.length}</span></h2>
     <div class="ach-grid">${shown.slice(0,8).map(item).join('')}</div>
