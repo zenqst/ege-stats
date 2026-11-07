@@ -392,3 +392,14 @@ main{padding-top:40px}
 @media(max-width:1000px){.subject-row{grid-template-columns:repeat(4,minmax(0,1fr))}.subject-name,.subject-prefix{grid-column:span 2}.subject-row .subject-enabled{align-self:end}}
 @media(max-width:639px){.page-heading{margin-bottom:24px}.page-heading h1{font-size:26px}.toolbar .grow{max-width:none}.section-heading{margin-top:24px}.subject-row{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.subject-name,.subject-prefix{grid-column:span 2}.settings-card .form-grid{grid-template-columns:1fr}.compare-header{align-items:flex-start;flex-direction:column}.settings-actions{padding:12px 0}.settings-actions .btn{flex:1}}
 .chart-wrap[data-unavailable]::after{content:attr(data-unavailable);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:24px}
+
+/* One geometry across the interface: ruled panels and precise controls. */
+:root{--radius:0px;--control-radius:2px}
+.btn,.btn.small,.theme-btn,.input,.icon-btn,.subject-row input[type="text"],.subject-row input[type="number"],.subject-row select,.subject-row .del-btn,.color-btn,.calpick,.cpick,.csw,.color-custom{border-radius:var(--control-radius)}
+.card,.sum-card,.cat-card,.subject-row,.ach,.streak-stat,.warn-note,.env-warn,.cal-item,.cmp-total,.export-menu,.color-pop,#toast,.hm-tip{border-radius:0}
+.seg{border-radius:var(--control-radius);padding:2px}
+.seg button,.export-menu button{border-radius:0}
+.seg button.on{box-shadow:none;outline:1px solid var(--line)}
+.cat-bar,.cat-bar i,.goal-bar,.goal-bar i,.wd-bar,.wd-bar i{border-radius:0}
+.heatmap .heat,.heat-legend span{border-radius:1px}
+:where(.btn,.theme-btn,.input,.icon-btn,.subject-row input,.subject-row select,.subject-row .del-btn,.color-btn,.calpick):focus-visible{outline:2px solid var(--mat);outline-offset:2px}

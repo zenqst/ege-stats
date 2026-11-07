@@ -351,14 +351,14 @@ export function renderChart(stats){
         datasets:enabledSubjects.map(s=>({
           label:esc(s.name),
           data:stats.weeks.map(w=>+(w.hours[s.id]||0).toFixed(2)),
-          backgroundColor:esc(s.color),borderRadius:4,categoryPercentage:0.62,barPercentage:0.9
+          backgroundColor:esc(s.color),borderRadius:0,categoryPercentage:0.62,barPercentage:0.9
         }))
       },
       options:{
         responsive:true,maintainAspectRatio:false,
         plugins:{
           legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxHeight:6,padding:16,color:tv.muted,font:{family:'Inter',size:12,weight:'600'}}},
-          tooltip:{backgroundColor:tv.card,cornerRadius:10,padding:12,titleColor:tv.ink,bodyColor:tv.ink,titleFont:{family:'Inter'},bodyFont:{family:'Inter'},
+          tooltip:{backgroundColor:tv.card,cornerRadius:2,padding:12,titleColor:tv.ink,bodyColor:tv.ink,titleFont:{family:'Inter'},bodyFont:{family:'Inter'},
             callbacks:{title:c=>{const it=c&&c[0];const w=it?stats.weeks[it.dataIndex]:null;return w?w.fullLabel:'';},label:cv=>` ${cv.dataset.label}: ${fmtDur(cv.parsed.y)}`}}
         },
         scales:{
