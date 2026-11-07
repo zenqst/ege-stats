@@ -427,7 +427,11 @@ function bindSettingsEvents(){
 /* ================= обработчики ================= */
 signInBtn.addEventListener('click',signInWithGoogle);
 themeBtn.addEventListener('click',()=>applyTheme(state.theme==='dark'?'light':'dark'));
-openIcalBtn.addEventListener('click',()=>icalPanel.classList.toggle('hidden'));
+openIcalBtn.addEventListener('click',()=>{
+  const isOpen=icalPanel.classList.toggle('hidden')===false;
+  openIcalBtn.setAttribute('aria-expanded',String(isOpen));
+  if(isOpen)calNameInput.focus();
+});
 addCalBtn.addEventListener('click',addByUrl);
 calUrlInput.addEventListener('keydown',e=>{if(e.key==='Enter')addByUrl();});
 fileBtn.addEventListener('click',()=>icsFileInput.click());
@@ -441,13 +445,14 @@ demoBtn.addEventListener('click',startDemo);
 manageBtn.addEventListener('click',()=>{
   renderCalList();showView('setup');updateHeader();
   icalPanel.classList.remove('hidden');
+  openIcalBtn.setAttribute('aria-expanded','true');
 });
 refreshBtn.addEventListener('click',loadStats);
 calendarSelect.addEventListener('change',loadStats);
 signOutBtn.addEventListener('click',signOut);
 $('periodSeg').addEventListener('click',e=>{
   const b=e.target.closest('button[data-p]'); if(!b)return;
-  $('periodSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  $('periodSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});
   state.comparePeriod=b.dataset.p;
   if(state.mode!=='none'&&state.events.length){
     renderAll(computeStats(state.events),{events:state.events,...state.skipped});

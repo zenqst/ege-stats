@@ -232,6 +232,7 @@ export function renderAll(stats,parsed){
   $('skippedNote').innerHTML=parts.length
     ?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--muted)" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg> Не учтено: '+parts.join(' · ')
     :'Учитываются только полностью завершившиеся события.';
+  $('chartPeriodLabel').textContent=`(${state.SETTINGS.dashboardWeeks} ${plural(state.SETTINGS.dashboardWeeks,'\u043d\u0435\u0434\u0435\u043b\u044f','\u043d\u0435\u0434\u0435\u043b\u0438','\u043d\u0435\u0434\u0435\u043b\u044c')})`;
   renderChart(stats);
   renderStreak(parsed.events);
   renderWeekdays(parsed.events);

@@ -351,3 +351,9 @@ main{padding-top:40px}
 .ach-ic{height:24px;color:var(--muted);margin-bottom:8px}
 .ev-row{border-bottom:1px solid var(--line);border-radius:0}
 @media(max-width:639px){main{padding-top:24px}.connect-card{padding:16px 0 32px}.connect-card h1{font-size:32px}.purpose-box{display:block;margin-top:32px}.purpose-box ul{columns:1;margin-top:16px}.entry-grid{display:block}.entry-card,.entry-card:first-child{width:100%;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:24px 1fr;gap:4px 12px}.entry-card:last-child{border-bottom:0}.entry-card .entry-ic{grid-row:span 2;margin:0}.summary-grid{gap:0}.sum-card,.sum-card:first-child{padding:16px;border-right:0;border-bottom:1px solid var(--line)}}
+.entry-heading{font-size:14px;font-weight:600;margin-top:40px}
+.entry-grid{margin-top:12px}
+.purpose-box{margin-top:40px}
+.period-control{display:flex;flex-direction:column}
+.period-control .seg{margin-bottom:1px}
+@media(max-width:639px){.entry-heading{margin-top:32px}.period-control .seg{align-self:flex-start}}

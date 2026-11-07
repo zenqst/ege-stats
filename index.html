@@ -49,22 +49,12 @@
     <div class="connect-card">
       <h1>Подготовка к ЕГЭ в часах и занятиях</h1>
       <p class="lead">EGE dashboard by zenqst — приложение для учёта времени подготовки к ЕГЭ на основе вашего Google Календаря.</p>
-      <div class="purpose-box">
-        <div class="purpose-title">Что делает приложение</div>
-        <ul>
-          <li>подключается к вашему Google Календарю в режиме «только чтение»;</li>
-          <li>находит прошедшие события по префиксам предметов (например, «Русский:», «Профмат:»);</li>
-          <li>считает часы по предметам и показывает прогресс к целям;</li>
-          <li>отслеживает серии занятий, сравнивает периоды и открывает достижения;</li>
-          <li>все данные обрабатываются локально в вашем браузере — у приложения нет собственного сервера.</li>
-        </ul>
-      </div>
-
       <div class="env-warn hidden" id="envWarn">
         Эта среда (встроенный предпросмотр / песочница / приватный режим) блокирует хранилище, которое нужно Google для входа — поэтому вход через Google здесь не сработает.
         <b>Варианты:</b> откройте эту страницу в обычной вкладке браузера через веб-сервер (например, <b>http://localhost:8080</b>); либо прямо здесь используйте iCal-ссылку, файл .ics или демо ниже.
       </div>
 
+      <h2 class="entry-heading">Выберите, как начать</h2>
       <div class="entry-grid">
         <button class="entry-card" id="signInBtn" type="button">
           <span class="entry-ic">
@@ -74,7 +64,7 @@
           <span class="entry-d">События из календарей вашего аккаунта</span>
         </button>
 
-        <button class="entry-card" id="openIcalBtn" type="button">
+        <button class="entry-card" id="openIcalBtn" type="button" aria-expanded="false" aria-controls="icalPanel">
           <span class="entry-ic">
             <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </span>
@@ -110,6 +100,16 @@
         <div class="cal-list" id="calList"></div>
         <button class="btn hidden" id="openStatsBtn" type="button" style="margin-top:14px">Открыть статистику →</button>
       </div>
+      <div class="purpose-box">
+        <div class="purpose-title">Что делает приложение</div>
+        <ul>
+          <li>подключается к вашему Google Календарю в режиме «только чтение»;</li>
+          <li>находит прошедшие события по префиксам предметов (например, «Русский:», «Профмат:»);</li>
+          <li>считает часы по предметам и показывает прогресс к целям;</li>
+          <li>отслеживает серии занятий, сравнивает периоды и открывает достижения;</li>
+          <li>все данные обрабатываются локально в вашем браузере — у приложения нет собственного сервера.</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -120,10 +120,10 @@
         <label class="field-label" for="calendarSelect">Календарь</label>
         <select class="input" id="calendarSelect"></select>
       </div>
-      <div class="seg" id="periodSeg" title="Период для сравнения">
-        <button type="button" data-p="week" class="on">Неделя</button>
-        <button type="button" data-p="month">Месяц</button>
-      </div>
+      <div class="period-control"><span class="field-label">Период сравнения</span><div class="seg" id="periodSeg" role="group" aria-label="Период сравнения">
+        <button type="button" data-p="week" class="on" aria-pressed="true">Неделя</button>
+        <button type="button" data-p="month" aria-pressed="false">Месяц</button>
+      </div></div>
       <button class="btn ghost small" id="manageBtn" type="button" style="margin-bottom:1px">Подключения</button>
       <div class="export-wrap">
         <button class="btn ghost small" id="exportBtn" type="button" style="margin-bottom:1px">Экспорт</button>
@@ -144,7 +144,7 @@
       <div class="cat-grid" id="catGrid"></div>
       <div class="grid-2">
         <div class="card">
-          <h2>Часы по неделям <span style="font-weight:500;color:var(--muted);font-size:12px">(последние 8 недель)</span></h2>
+          <h2>Часы по неделям <span id="chartPeriodLabel" style="font-weight:500;color:var(--muted);font-size:12px"></span></h2>
           <div class="chart-wrap"><canvas id="weekChart"></canvas></div>
         </div>
         <div class="card">
