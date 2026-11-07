@@ -5,6 +5,8 @@
 const SHELL = [
   './',
   './manifest.webmanifest',
+  './policy/',
+  './tos/',
   './icons/favicon.svg',
   './css/styles.css',
   './js/app.js',
@@ -64,11 +66,10 @@ self.addEventListener('fetch', (e) => {
     if (req.mode === 'navigate') {
       try {
         const res = await fetch(req);
-        const copy = res.clone();
-        await c.put('./', copy);
+        if (res && res.ok) await c.put(req, res.clone());
         return res;
       } catch (err) {
-        const hit = await c.match('./');
+        const hit = await c.match(req, { ignoreSearch: true });
         return hit || Response.error();
       }
     }
