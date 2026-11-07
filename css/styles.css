@@ -403,3 +403,30 @@ main{padding-top:40px}
 .cat-bar,.cat-bar i,.goal-bar,.goal-bar i,.wd-bar,.wd-bar i{border-radius:0}
 .heatmap .heat,.heat-legend span{border-radius:1px}
 :where(.btn,.theme-btn,.input,.icon-btn,.subject-row input,.subject-row select,.subject-row .del-btn,.color-btn,.calpick):focus-visible{outline:2px solid var(--mat);outline-offset:2px}
+/* The study overview gives the data one clear focal point. */
+#appView .page-heading{margin-bottom:20px}
+#appView .toolbar{padding-top:0;margin-bottom:24px}
+.study-hero{display:grid;grid-template-columns:minmax(300px, .9fr) minmax(400px,1.1fr);min-height:360px;background:#243b32;color:#f7f6ec;overflow:hidden}
+.study-hero-copy{display:flex;flex-direction:column;padding:36px 40px;border-right:1px solid rgba(255,255,255,.15)}
+.study-eyebrow{font-size:12px;color:#b7c8b9;margin-bottom:28px}
+.study-hero h2{font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-.035em;font-weight:500;margin:0}
+.study-total{font-size:clamp(36px,4vw,56px);line-height:1.05;letter-spacing:-.035em;font-weight:500;margin-top:auto;padding-top:32px;font-variant-numeric:tabular-nums}
+.study-total-label{font-size:13px;color:#b7c8b9;margin-top:8px}
+.study-hero-chart{display:flex;flex-direction:column;min-width:0;padding:36px 40px}
+.study-chart-header{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:#dfe8dc}
+.study-chart-header span:last-child{color:#b7c8b9}
+.study-weeks{display:flex;align-items:stretch;gap:clamp(4px,1vw,16px);height:216px;margin-top:24px;border-bottom:1px solid rgba(255,255,255,.24);overflow:hidden}
+.study-week{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end}
+.study-week-track{height:184px;display:flex;flex-direction:column-reverse;justify-content:start;gap:1px;background:rgba(255,255,255,.04)}
+.study-week-track span{display:block;flex-shrink:0;min-height:1px}
+.study-week-label{height:32px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#b7c8b9}
+.study-chart-caption{margin-top:16px;color:#b7c8b9;font-size:12px;line-height:1.5}
+#appView .section-heading{margin-top:40px}
+#appView .cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+#appView .cat-card{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;min-width:0;padding:24px}
+#appView .cat-hours{font-size:28px;margin:24px 0 16px}
+@media(max-width:900px){.study-hero{grid-template-columns:1fr 1fr}.study-hero-copy,.study-hero-chart{padding:28px}.study-hero h2{font-size:30px}#appView .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.study-hero{grid-template-columns:1fr}.study-hero-copy{border-right:0;border-bottom:1px solid rgba(255,255,255,.15);padding:24px}.study-hero-chart{padding:24px}.study-total{padding-top:28px}.study-weeks{height:172px}.study-week-track{height:140px}#appView .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#appView .cat-card{padding:16px}#appView .cat-hours{font-size:20px}}
+.study-week-track{justify-content:flex-start}
+#appView .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:639px){#appView .summary-grid{grid-template-columns:1fr}}

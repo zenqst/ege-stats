@@ -1,4 +1,4 @@
-/* Весь рендер DOM */
+﻿/* Весь рендер DOM */
 
 import { $, state, esc, fmtDur, plural, dFmt, dtFmt, themeVars, PALETTE } from './state.js';
 import { computeStreaks, heatmapCells, weekdayStats, computeComparison, computeAchievements } from './stats.js';
@@ -165,9 +165,17 @@ export function renderAll(stats,parsed){
   $('statsArea').classList.toggle('hidden',empty);
   $('emptyState').classList.toggle('hidden',!empty);
   if(empty)return;
+  const weeklyTotals=stats.weeks.map(w=>Object.values(w.hours).reduce((sum,h)=>sum+h,0));
+  const weeklyMax=Math.max(1,...weeklyTotals);
+  $('heroTotal').textContent=fmtDur(stats.totalH);
+  $('heroWeeksLabel').textContent=`${stats.weeks.length} ${plural(stats.weeks.length,'\u043d\u0435\u0434\u0435\u043b\u044f','\u043d\u0435\u0434\u0435\u043b\u0438','\u043d\u0435\u0434\u0435\u043b\u044c')}`;
+  $('heroWeeks').innerHTML=stats.weeks.map((w,i)=>{
+    const total=weeklyTotals[i];
+    const pieces=state.SETTINGS.subjects.filter(subject=>w.hours[subject.id]>0).map(subject=>`<span style="height:${w.hours[subject.id]/weeklyMax*100}%;background:${esc(subject.color)}"></span>`).join('');
+    return `<div class="study-week" title="${esc(w.fullLabel)}: ${fmtDur(total)}" aria-label="${esc(w.fullLabel)}: ${fmtDur(total)}"><div class="study-week-track">${pieces}</div><span class="study-week-label">${esc(w.label)}</span></div>`;
+  }).join('');
   const lastSubj=stats.last?(state.SETTINGS.subjects.find(s=>s.id===stats.last.subjectId)||state.SETTINGS.subjects[state.SETTINGS.subjects.length-1]):null;
   $('summaryGrid').innerHTML=`
-    <div class="sum-card"><div class="sum-label">Всего времени</div><div class="sum-value">${fmtDur(stats.totalH)}</div><div class="sum-sub">за всё время</div></div>
     <div class="sum-card"><div class="sum-label">Событий прошло</div><div class="sum-value">${stats.count}</div><div class="sum-sub">${plural(stats.count,'событие','события','событий')}</div></div>
     <div class="sum-card"><div class="sum-label">Средняя сессия</div><div class="sum-value">${fmtDur(stats.avg)}</div><div class="sum-sub">на одно занятие</div></div>
     <div class="sum-card"><div class="sum-label">Последнее занятие</div><div class="sum-value" style="font-size:20px">${stats.last ? dtFmt.format(new Date(stats.last.end)) : '—'}</div><div class="sum-sub">${lastSubj ? esc(lastSubj.name) : ''}</div></div>`;
@@ -190,14 +198,7 @@ export function renderAll(stats,parsed){
       </div>`:''}
     </div>`;
   }).join('');
-  if(window.matchMedia('(min-width:640px)').matches){
-    const width=$('catGrid').clientWidth||1000;
-    const cols=bestCols(enabledSubjects.length,width);
-    const minPx=Math.max(120,Math.floor((width-(cols-1)*14)/cols));
-    $('catGrid').style.gridTemplateColumns='repeat(auto-fit, minmax('+minPx+'px, 1fr))';
-  }else{
-    $('catGrid').style.gridTemplateColumns='';
-  }
+  $('catGrid').style.gridTemplateColumns='';
   const leader=(enabledSubjects.length?enabledSubjects:state.SETTINGS.subjects).reduce((a,b)=>(stats.totals[b.id]||{h:0}).h>(stats.totals[a.id]||{h:0}).h?b:a,state.SETTINGS.subjects[0]);
   const period=stats.first?`${dFmt.format(new Date(stats.first.start))} — ${dFmt.format(new Date())}`:'—';
   const last8=stats.weeks.reduce((s,w)=>s+state.SETTINGS.subjects.filter(s=>s.enabled).reduce((x,k)=>x+(w.hours[k.id]||0),0),0);
