@@ -122,6 +122,7 @@ export function renderSubjectsList(){
     const presets=allPresets.map(c=>`<button type="button" class="csw" data-hex="${c}" style="background:${c}" title="${c}"></button>`).join('');
     return `
       <div class="subject-row" data-idx="${i}">
+        <div class="subject-row-heading"><span class="subject-number">${String(i+1).padStart(2,'0')}</span><span>Предмет</span></div>
         <label class="subject-field subject-name"><span>Предмет</span><input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета"></label>
         <label class="subject-field subject-prefix"><span>Текст события</span><input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="${hint.ph}" title="${hint.tt}"></label>
         <label class="subject-field subject-match"><span>Способ поиска</span><select class="match-sel" data-field="match" title="Как сопоставлять префиксы">${modeOpt}</select></label>
@@ -160,6 +161,9 @@ function bestCols(n,width){
   return best;
 }
 
+const studyPhrases=['Каждое занятие имеет значение','Шаг за шагом к цели','Подготовка складывается из дней','Время, которое вы вложили','Ваш путь к экзамену в цифрах','Знания растут с каждым занятием'];
+const phraseDay=Math.floor(Date.now()/86400000);
+
 export function renderAll(stats,parsed){
   const empty=stats.count===0;
   $('statsArea').classList.toggle('hidden',empty);
@@ -167,6 +171,7 @@ export function renderAll(stats,parsed){
   if(empty)return;
   const weeklyTotals=stats.weeks.map(w=>Object.values(w.hours).reduce((sum,h)=>sum+h,0));
   const weeklyMax=Math.max(1,...weeklyTotals);
+  $('studyHeroTitle').textContent=studyPhrases[phraseDay%studyPhrases.length];
   $('heroTotal').textContent=fmtDur(stats.totalH);
   $('heroWeeksLabel').textContent=`${stats.weeks.length} ${plural(stats.weeks.length,'\u043d\u0435\u0434\u0435\u043b\u044f','\u043d\u0435\u0434\u0435\u043b\u0438','\u043d\u0435\u0434\u0435\u043b\u044c')}`;
   $('heroWeeks').innerHTML=stats.weeks.map((w,i)=>{
