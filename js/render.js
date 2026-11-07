@@ -49,7 +49,7 @@ export function renderUser(info){
 export function renderCalList(){
   const calList=$('calList');
   if(!state.icsCalendars.length){
-    calList.innerHTML='<div class="warn-note">iCal-календарей пока нет. Секретный адрес: Google Календарь → ⚙️ Настройки → календарь → «Интеграция календаря» → «Секретный адрес в формате iCal».</div>';
+    calList.innerHTML='<div class="warn-note">iCal-календарей пока нет. Секретный адрес: Google Календарь → Настройки → календарь → «Интеграция календаря» → «Секретный адрес в формате iCal».</div>';
   }else{
     calList.innerHTML=state.icsCalendars.map((c,i)=>{
       let st;
@@ -86,7 +86,7 @@ export function buildSelector(prefer){
   if(state.googleConnected)state.googleCalendars.forEach(c=>opts.push({value:'gcal:'+c.id,label:c.summary+(c.primary?' (основной)':'')}));
   state.icsCalendars.filter(c=>c.status==='ready').forEach(c=>opts.push({value:'ics:'+c.id,label:c.name}));
   let html='';
-  if(opts.length>1)html+='<option value="__all__">📚 Все календари</option>';
+  if(opts.length>1)html+='<option value="__all__">Все календари</option>';
   html+=opts.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
   $('calendarSelect').innerHTML=html;
   if([...$('calendarSelect').options].some(o=>o.value===prev))$('calendarSelect').value=prev;
@@ -129,7 +129,7 @@ export function renderSubjectsList(){
           <button type="button" class="color-btn" style="background:${esc(s.color)}" title="Цвет предмета"></button>
           <div class="color-pop hidden">
             <div class="color-presets">${presets}</div>
-            <button type="button" class="color-custom">🎨 Свой цвет…</button>
+            <button type="button" class="color-custom">Свой цвет…</button>
             <input type="color" class="color-native" data-field="color" value="${esc(s.color)}">
           </div>
         </div>
@@ -325,7 +325,7 @@ export function renderAchievements(events){
     <div class="ach-grid">
       ${list.map(a=>`
         <div class="ach ${a.unlocked?'on':''}" title="${esc(a.desc)}">
-          <div class="ach-ic">${a.unlocked?'🏆':'🔒'}</div>
+          <div class="ach-ic">${a.unlocked?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 3.2 3.9M17 6h3v2a4 4 0 0 1-3.2 3.9"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>'}</div>
           <div class="ach-title">${esc(a.title)}</div>
           <div class="ach-desc">${esc(a.desc)}</div>
         </div>`).join('')}

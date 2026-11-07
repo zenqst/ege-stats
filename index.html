@@ -30,14 +30,14 @@
     <div class="brand-name">EGE dashboard <span>by zenqst</span></div>
   </div>
   <div class="hdr-right">
-    <button class="btn ghost small hidden" id="installBtn" type="button">⬇ Установить</button>
-    <button class="theme-btn" id="themeBtn" type="button" title="Тёмная тема">🌙</button>
+    <button class="btn ghost small hidden" id="installBtn" type="button">Установить</button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему" title="Тёмная тема"></button>
     <span class="status-chip" id="statusChip"><span class="sdot"></span><span id="statusText">Не подключено</span></span>
     <div class="user-box hidden" id="userBox">
       <div class="avatar" id="userAvatar"></div>
       <div class="user-info"><div class="user-name" id="userName"></div><div class="user-email" id="userEmail"></div></div>
     </div>
-    <button class="btn ghost small hidden" id="settingsBtn" type="button">⚙️ Настройки</button>
+    <button class="btn ghost small hidden" id="settingsBtn" type="button">Настройки</button>
     <button class="btn ghost small hidden" id="signOutBtn" type="button">Выйти</button>
   </div>
 </header>
@@ -47,7 +47,7 @@
   <!-- ======== SETUP ======== -->
   <section id="connectView">
     <div class="connect-card">
-      <h1>?????????? ? ??? ? ????? ? ????????</h1>
+      <h1>Подготовка к ЕГЭ в часах и занятиях</h1>
       <p class="lead">EGE dashboard by zenqst — приложение для учёта времени подготовки к ЕГЭ на основе вашего Google Календаря.</p>
       <div class="purpose-box">
         <div class="purpose-title">Что делает приложение</div>
@@ -61,7 +61,7 @@
       </div>
 
       <div class="env-warn hidden" id="envWarn">
-        ⚠️ Эта среда (встроенный предпросмотр / песочница / приватный режим) блокирует хранилище, которое нужно Google для входа — поэтому вход через Google здесь не сработает.
+        Эта среда (встроенный предпросмотр / песочница / приватный режим) блокирует хранилище, которое нужно Google для входа — поэтому вход через Google здесь не сработает.
         <b>Варианты:</b> откройте эту страницу в обычной вкладке браузера через веб-сервер (например, <b>http://localhost:8080</b>); либо прямо здесь используйте iCal-ссылку, файл .ics или демо ниже.
       </div>
 
@@ -126,7 +126,7 @@
       </div>
       <button class="btn ghost small" id="manageBtn" type="button" style="margin-bottom:1px">Подключения</button>
       <div class="export-wrap">
-        <button class="btn ghost small" id="exportBtn" type="button" style="margin-bottom:1px">⤓ Экспорт</button>
+        <button class="btn ghost small" id="exportBtn" type="button" style="margin-bottom:1px">Экспорт</button>
         <div class="export-menu hidden" id="exportMenu">
           <button type="button" data-f="csv">CSV (Excel)</button>
           <button type="button" data-f="json">JSON (отчёт)</button>
@@ -169,7 +169,7 @@
     </div>
 
     <div class="card empty-card hidden" id="emptyState">
-      <div class="big">🗓️</div>
+      
       <h3>Прошедших событий пока нет</h3>
       <p>В выбранном календаре не найдено завершённых событий. Проверьте, что события имеют нужные префиксы и уже завершились.</p>
     </div>
@@ -210,9 +210,9 @@
         Перенесите настройки файлом или ссылкой — это работает без сервера и базы данных.
       </p>
       <div class="btn-row" style="margin-top:2px">
-        <button class="btn ghost small" id="exportSettingsBtn" type="button">💾 Экспорт в файл</button>
-        <button class="btn ghost small" id="importBtn" type="button">📥 Импорт из файла</button>
-        <button class="btn ghost small" id="shareBtn" type="button">🔗 Скопировать ссылку</button>
+        <button class="btn ghost small" id="exportSettingsBtn" type="button">Экспорт в файл</button>
+        <button class="btn ghost small" id="importBtn" type="button">Импорт из файла</button>
+        <button class="btn ghost small" id="shareBtn" type="button">Скопировать ссылку</button>
         <input type="file" id="importFileInput" accept="application/json,.json" class="hidden">
       </div>
       <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px">

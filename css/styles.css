@@ -316,3 +316,38 @@ header{padding:0 32px}
 .calpick{border-radius:8px}
 :focus-visible{outline:2px solid var(--mat);outline-offset:3px}
 @media(max-width:639px){header{padding:0 16px}.connect-card{padding:24px;margin-top:0}.connect-card h1{font-size:28px}.entry-grid{gap:8px}.entry-card{padding:16px}.settings-card{padding:20px}}
+/* Study notebook: plain surfaces and ruled sections keep attention on the data. */
+:root{--bg:#f3f2ed;--card:#fffefa;--ink:#252b27;--muted:#68716a;--line:#dcded7;--soft:#eeefe9;--mat:#315d54;--shadow:none}
+html[data-theme="dark"]{--bg:#171b19;--card:#202521;--ink:#ecf0e9;--muted:#a5aea5;--line:#39423b;--soft:#29302b;--mat:#94b8a8}
+header{position:relative;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand-mark i{width:4px;border-radius:0}
+.brand-name{font-size:15px}
+main{padding-top:40px}
+.connect-card{background:transparent;border:0;border-radius:0;padding:32px 0 48px;max-width:1120px}
+.connect-card h1{max-width:760px;font-size:clamp(32px,4vw,52px);line-height:1.08;letter-spacing:-.035em}
+.connect-card .lead{max-width:540px;font-size:16px;line-height:1.6;margin-top:20px}
+.purpose-box{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:24px 0 0;margin-top:40px;display:grid;grid-template-columns:1fr 2fr;gap:32px}
+.purpose-title{font-size:14px;font-weight:600}
+.purpose-box ul{padding-left:18px;columns:2;column-gap:40px}
+.purpose-box li{break-inside:avoid;margin-bottom:8px;font-size:14px;line-height:1.55}
+.entry-grid{border-top:1px solid var(--line);border-bottom:1px solid var(--line);gap:0;margin-top:32px}
+.entry-card{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;padding:24px;min-height:152px}
+.entry-card:first-child{padding-left:0}.entry-card:last-child{border-right:0}
+.entry-card .entry-ic{background:none;border:0;width:24px;height:24px;margin-bottom:8px}
+.entry-card .entry-ic svg{width:20px;height:20px}
+.entry-card:hover{background:var(--soft);border-color:var(--line)}
+.entry-card .entry-d{font-size:13px}
+.theme-btn svg,.ach-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn{color:var(--muted);background:transparent}
+.summary-grid{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum-card{background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;padding:20px 24px}
+.sum-card:first-child{padding-left:0}.sum-card:last-child{border-right:0}
+.sum-value{font-size:30px}
+.cat-card,.card,.settings-card{box-shadow:none;border-radius:8px}
+.cat-card{border-top:2px solid var(--line)}
+.cat-count{font-size:12px}
+.ach{background:transparent;border-radius:8px;opacity:.6}
+.ach.on{background:var(--soft);opacity:1}
+.ach-ic{height:24px;color:var(--muted);margin-bottom:8px}
+.ev-row{border-bottom:1px solid var(--line);border-radius:0}
+@media(max-width:639px){main{padding-top:24px}.connect-card{padding:16px 0 32px}.connect-card h1{font-size:32px}.purpose-box{display:block;margin-top:32px}.purpose-box ul{columns:1;margin-top:16px}.entry-grid{display:block}.entry-card,.entry-card:first-child{width:100%;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:24px 1fr;gap:4px 12px}.entry-card:last-child{border-bottom:0}.entry-card .entry-ic{grid-row:span 2;margin:0}.summary-grid{gap:0}.sum-card,.sum-card:first-child{padding:16px;border-right:0;border-bottom:1px solid var(--line)}}
