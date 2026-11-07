@@ -258,14 +258,14 @@ export function renderStreak(events){
   const cells=heatmapCells(events,17);
   const cellHtml=cells.map(c=>`<i class="heat" style="background:${heatColor(c.hours)}" data-tip="${esc(heatTitle(c.dayIndex,c.hours))}"></i>`).join('');
   $('streakCard').innerHTML=`
-    <h2>Стрик</h2>
+    <div class="dynamics-panel-heading"><div><h2>Регулярность</h2><p>Дни занятий за 17 недель</p></div></div>
     <div class="streak-stats">
       <div class="streak-stat"><b>${s.current}</b><span>дней подряд</span></div>
       <div class="streak-stat"><b>${s.longest}</b><span>максимум</span></div>
       <div class="streak-stat"><b>${s.activeDays}</b><span>дней занятий</span></div>
     </div>
     <div class="heatmap" id="heatmap">${cellHtml}</div>
-    <div class="heat-legend"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="heat-legend"><small>Меньше</small><span></span><span></span><span></span><span></span><span></span><small>Больше</small></div>
     <div class="hm-tip hidden" id="hmTip"></div>`;
   const hm=$('heatmap'),tip=$('hmTip');
   const show=e=>{
@@ -277,7 +277,7 @@ export function renderStreak(events){
     tip.style.left=(e.clientX+12)+'px';
     tip.style.top=(e.clientY+14)+'px';
   });
-  hm.addEventListener('mouseout',e=>{ if(!e.target.closest('.heat'))tip.classList.add('hidden'); });
+  hm.addEventListener('mouseout',e=>{ if(!e.relatedTarget||!e.relatedTarget.closest('.heat'))tip.classList.add('hidden'); });
   hm.addEventListener('touchstart',show);
   hm.addEventListener('touchend',()=>setTimeout(()=>tip.classList.add('hidden'),1500));
 }
@@ -285,7 +285,7 @@ export function renderWeekdays(events){
   const rows=weekdayStats(events);
   const totalN=rows.reduce((s,r)=>s+r.n,0);
   $('weekdaysCard').innerHTML=`
-    <h2>По дням недели</h2>
+    <div class="dynamics-panel-heading"><div><h2>По дням недели</h2><p>Когда вы занимаетесь чаще</p></div></div>
     <div class="wd-list">
       ${rows.map(r=>`
         <div class="wd-row">
@@ -336,8 +336,20 @@ export function renderAchievements(events){
 
 export function renderChart(stats){
   if(!window.Chart){
-    const canvas=$('weekChart');
-    canvas.parentElement.setAttribute('data-unavailable','\u0413\u0440\u0430\u0444\u0438\u043a \u043d\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b\u0441\u044f. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043a \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0443.');
+    const canvas=$('weekChart'), ctx=canvas.getContext('2d');
+    const rect=canvas.parentElement.getBoundingClientRect();
+    const width=Math.max(300,Math.round(rect.width)), height=Math.max(180,Math.round(rect.height));
+    const scale=window.devicePixelRatio||1;
+    canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);
+    const tv=themeVars(), subjects=state.SETTINGS.subjects.filter(subject=>subject.enabled);
+    const totals=stats.weeks.map(week=>subjects.reduce((sum,subject)=>sum+(week.hours[subject.id]||0),0));
+    const max=Math.max(1,...totals), top=12, bottom=height-36, plotHeight=bottom-top;
+    ctx.strokeStyle=tv.line;ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=top+plotHeight*i/4;ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(width,y);ctx.stroke();ctx.fillStyle=tv.muted;ctx.font='11px sans-serif';ctx.textAlign='right';ctx.fillText(String(Math.round(max*(1-i/4))),28,y+4);}
+    const step=(width-36)/Math.max(1,stats.weeks.length), barWidth=Math.max(2,step*.6);
+    stats.weeks.forEach((week,i)=>{let y=bottom;subjects.forEach(subject=>{const h=(week.hours[subject.id]||0)/max*plotHeight;ctx.fillStyle=subject.color;ctx.fillRect(36+i*step+(step-barWidth)/2,y-h,barWidth,h);y-=h;});ctx.fillStyle=tv.muted;ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(week.label,36+(i+.5)*step,height-14);});
+    canvas.setAttribute('aria-label','\u0427\u0430\u0441\u044b \u043f\u043e \u043d\u0435\u0434\u0435\u043b\u044f\u043c');
+    canvas.setAttribute('role','img');
     return;
   }
   $('weekChart').parentElement.removeAttribute('data-unavailable');

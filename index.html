@@ -145,28 +145,19 @@
       <div class="summary-grid" id="summaryGrid"></div>
       <h2 class="section-heading">По предметам</h2>
       <div class="cat-grid" id="catGrid"></div>
-      <h2 class="section-heading">Динамика и регулярность</h2>
-      <div class="grid-2">
-        <div class="card">
-          <h2>Часы по неделям <span id="chartPeriodLabel" style="font-weight:500;color:var(--muted);font-size:12px"></span></h2>
+      <div class="dynamics-heading"><div><h2>Динамика и регулярность</h2><p>Как меняется время занятий и складывается привычка</p></div></div>
+      <div class="dynamics-grid">
+        <div class="dynamics-panel dynamics-chart">          <h2>Часы по неделям <span id="chartPeriodLabel" style="font-weight:500;color:var(--muted);font-size:12px"></span></h2>
           <div class="chart-wrap"><canvas id="weekChart"></canvas></div>
         </div>
-        <div class="card">
-          <h2>Итоги</h2>
-          <div id="highlights" style="display:flex;flex-direction:column;gap:14px;font-size:14px"></div>
-          <div class="compare-block">
-            <div class="compare-header"><div class="compare-head">Сравнение с прошлым периодом</div>      <div class="period-control"><span class="field-label">Период сравнения</span><div class="seg" id="periodSeg" role="group" aria-label="Период сравнения">
+        <div class="dynamics-panel dynamics-streak" id="streakCard"></div>
+        <div class="dynamics-panel dynamics-compare"><div class="compare-header"><h2>Сравнение периодов</h2><div class="period-control"><span class="field-label">Период сравнения</span><div class="seg" id="periodSeg" role="group" aria-label="Период сравнения">
         <button type="button" data-p="week" class="on" aria-pressed="true">Неделя</button>
         <button type="button" data-p="month" aria-pressed="false">Месяц</button>
       </div></div>
-</div>
-            <div id="compareBody"></div>
-          </div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="card" id="streakCard"></div>
-        <div class="card" id="weekdaysCard"></div>
+</div><div id="compareBody"></div></div>
+        <div class="dynamics-panel dynamics-weekdays" id="weekdaysCard"></div>
+        <div class="dynamics-panel dynamics-highlights"><h2>Итоги</h2><div id="highlights"></div></div>
       </div>
       <div class="card" id="achievementsCard"></div>
       <div class="card">

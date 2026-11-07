@@ -430,3 +430,45 @@ main{padding-top:40px}
 .study-week-track{justify-content:flex-start}
 #appView .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:639px){#appView .summary-grid{grid-template-columns:1fr}}
+
+/* Activity is presented as one connected report, with a clear hierarchy. */
+.dynamics-heading{margin:56px 0 20px;display:flex;justify-content:space-between;align-items:end}
+.dynamics-heading h2{font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:500}
+.dynamics-heading p,.dynamics-panel-heading p{font-size:13px;line-height:1.5;color:var(--muted);margin-top:8px}
+.dynamics-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-bottom:24px}
+.dynamics-panel{min-width:0;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:28px}
+.dynamics-panel h2{font-size:15px;font-weight:600;margin:0 0 20px}
+.dynamics-panel-heading h2{margin:0}
+.dynamics-chart{grid-column:span 7}.dynamics-streak{grid-column:span 5}
+.dynamics-compare{grid-column:span 5}.dynamics-weekdays{grid-column:span 4}.dynamics-highlights{grid-column:span 3}
+.dynamics-chart .chart-wrap{height:260px;margin-top:28px}
+.dynamics-streak{display:flex;flex-direction:column}
+.dynamics-streak .streak-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:28px 0 24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dynamics-streak .streak-stat{background:transparent;text-align:left;padding:16px 12px;border-right:1px solid var(--line);min-width:0}
+.dynamics-streak .streak-stat:first-child{padding-left:0}.dynamics-streak .streak-stat:last-child{border:0}
+.dynamics-streak .streak-stat b{font-size:30px;line-height:1;font-weight:500}
+.dynamics-streak .streak-stat span{display:block;font-size:12px;margin-top:8px;font-weight:400}
+.dynamics-streak .heatmap{grid-template-rows:repeat(7,12px);gap:4px;margin-top:auto}
+.dynamics-streak .heatmap .heat{height:12px;width:12px}
+.heat-legend{justify-content:flex-start;margin-top:16px;gap:4px}
+.heat-legend small{font-size:11px;color:var(--muted)}
+.heat-legend small:first-child{margin-right:4px}.heat-legend small:last-child{margin-left:4px}
+.dynamics-compare .compare-header{align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
+.dynamics-compare .compare-header h2{margin:0}
+.dynamics-compare .cmp-total{background:var(--soft);padding:16px;margin-bottom:16px;gap:12px}
+.dynamics-compare .cmp-total b{font-size:20px;font-weight:500}
+.dynamics-compare .cmp-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.dynamics-compare .cmp-row:last-child{border:0}
+.dynamics-weekdays .wd-list{margin-top:24px}
+.dynamics-weekdays .wd-row{gap:12px;margin-bottom:12px}
+.dynamics-weekdays .wd-label{text-transform:none;font-weight:500}
+.dynamics-weekdays .wd-bar{height:6px}
+.dynamics-weekdays .wd-val{font-weight:500}
+.dynamics-highlights #highlights{display:flex;flex-direction:column;gap:0;font-size:13px}
+.dynamics-highlights .hi-row{padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.dynamics-highlights .hi-row:first-child{padding-top:0}.dynamics-highlights .hi-row:last-child{border:0}
+.dynamics-highlights .hi-row b{font-weight:500;text-align:right;white-space:normal}
+@media(max-width:1100px){.dynamics-chart,.dynamics-streak{grid-column:span 6}.dynamics-compare,.dynamics-weekdays{grid-column:span 6}.dynamics-highlights{grid-column:span 12}}
+@media(max-width:700px){.dynamics-heading{margin-top:40px}.dynamics-heading h2{font-size:21px}.dynamics-panel{padding:20px}.dynamics-chart,.dynamics-streak,.dynamics-compare,.dynamics-weekdays,.dynamics-highlights{grid-column:1/-1}.dynamics-chart .chart-wrap{height:220px}.dynamics-streak .streak-stat b{font-size:25px}}
+
+.dynamics-weekdays .wd-val{width:80px;white-space:nowrap}
