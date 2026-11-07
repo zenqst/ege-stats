@@ -565,3 +565,4 @@ html[data-theme="dark"] .ach.tier-rare{--ach-accent:#afbee7;--ach-tint:#303849}
 .ach.tier-rare{border-top:2px solid var(--ach-accent)}
 .ach.tier-advanced{border-top:2px solid var(--ach-accent)}
 @media(max-width:480px){.ach-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ach,.ach.on{min-height:180px;padding:12px}}
+.ach-sort-note{font-size:12px;color:var(--muted);margin:-8px 0 16px}

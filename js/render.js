@@ -339,12 +339,13 @@ export function renderAchievements(events){
     return `<div class="ach tier-${a.tier} ${a.unlocked?'on':''}">
       <div class="ach-top"><span class="ach-tier">${tierNames[a.tier]}</span><span class="ach-symbol" aria-hidden="true">${a.tier==='rare'?'III':a.tier==='advanced'?'II':'I'}</span></div>
       <div class="ach-title">${esc(a.title)}</div><div class="ach-desc">${esc(a.desc)}</div>
-      <div class="ach-progress"><div class="ach-progress-meta"><span>${a.unlocked?'\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e':'\u041f\u0440\u043e\u0433\u0440\u0435\u0441\u0441'}</span><span>${amount} / ${a.target}</span></div><div class="ach-progress-track" role="progressbar" aria-label="${esc(a.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div></div>
+      <div class="ach-progress"><div class="ach-progress-meta"><span>${a.unlocked?'\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e':percent+'%'}</span><span>${amount} / ${a.target}</span></div><div class="ach-progress-track" role="progressbar" aria-label="${esc(a.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div></div>
     </div>`;
   };
-  const shown=[...list].sort((a,b)=>Number(a.unlocked)-Number(b.unlocked));
+  const shown=[...list].sort((a,b)=>Number(a.unlocked)-Number(b.unlocked)||(a.unlocked?0:b.current/b.target-a.current/a.target));
   $('achievementsCard').innerHTML=`
     <h2>Достижения <span class="ach-count">${n} / ${list.length}</span></h2>
+    <p class="ach-sort-note">Сначала ближайшие к получению</p>
     <div class="ach-grid">${shown.slice(0,8).map(item).join('')}</div>
     ${shown.length>8?`<details class="ach-more"><summary>Все достижения (${shown.length})</summary><div class="ach-grid">${shown.slice(8).map(item).join('')}</div></details>`:''}`;
 }
