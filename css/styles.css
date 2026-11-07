@@ -544,3 +544,4 @@ main{padding-top:40px}
 .sk-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
 .sk-summary i{height:80px;background:var(--soft)}
 @media(max-width:639px){.startup-skeleton{margin:24px auto}.sk-hero{grid-template-columns:1fr}.sk-hero>div:first-child{padding:24px;border-right:0;border-bottom:1px solid rgba(255,255,255,.15)}.sk-hero-title{height:52px;margin-top:24px}.sk-hero-number{margin-top:32px}.sk-bars{height:180px;padding:24px}.sk-summary{gap:8px}}
+.ach-more{margin-top:20px}.ach-more summary{cursor:pointer;color:var(--muted);font-size:13px;width:max-content}.ach-more summary:hover{color:var(--ink)}.ach-more .ach-grid{margin-top:16px}

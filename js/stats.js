@@ -145,23 +145,45 @@ export function computeAchievements(events){
   const enabled=new Set(state.SETTINGS.subjects.filter(s=>s.enabled).map(s=>s.id));
   const allDay=Object.values(byDay).some(set=>enabled.size>0&&[...enabled].every(id=>set.has(id)));
   const morning=events.some(ev=>new Date(ev.start).getHours()<9);
-  const weeks=buildWeeks();
-  let maxWeekH=0;
-  for(const w of weeks){
-    const h=state.SETTINGS.subjects.reduce((s2,k)=>s2+(w.hours[k.id]||0),0);
-    if(h>maxWeekH)maxWeekH=h;
+  const weeklyHours=new Map(),dailyHours=new Map();
+  for(const ev of events){
+    const date=new Date(ev.start);date.setHours(0,0,0,0);
+    const dayKey=`${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    dailyHours.set(dayKey,(dailyHours.get(dayKey)||0)+ev.hours);
+    const shift=(date.getDay()+7-state.SETTINGS.weekStartsOn)%7;
+    date.setDate(date.getDate()-shift);
+    const weekKey=`${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    weeklyHours.set(weekKey,(weeklyHours.get(weekKey)||0)+ev.hours);
   }
+  const maxWeekH=Math.max(0,...weeklyHours.values());
+  const maxDayH=Math.max(0,...dailyHours.values());
+  const activeDays=dailyHours.size;
+  const evening=events.some(ev=>new Date(ev.start).getHours()>=20);
   return [
+    {id:'first',title:'Первый шаг',desc:'Провести первое занятие',unlocked:count>=1},
     {id:'h10',title:'Первые 10 часов',desc:'Суммарно 10 часов занятий',unlocked:totalH>=10},
+    {id:'h25',title:'25 часов',desc:'Суммарно 25 часов занятий',unlocked:totalH>=25},
+    {id:'h50',title:'50 часов',desc:'Суммарно 50 часов занятий',unlocked:totalH>=50},
     {id:'h100',title:'100 часов',desc:'Суммарно 100 часов занятий',unlocked:totalH>=100},
+    {id:'h250',title:'250 часов',desc:'Суммарно 250 часов занятий',unlocked:totalH>=250},
     {id:'h500',title:'500 часов',desc:'Суммарно 500 часов занятий',unlocked:totalH>=500},
+    {id:'s10',title:'10 занятий',desc:'Провести 10 занятий',unlocked:count>=10},
+    {id:'s25',title:'25 занятий',desc:'Провести 25 занятий',unlocked:count>=25},
     {id:'s50',title:'50 занятий',desc:'Провести 50 занятий',unlocked:count>=50},
+    {id:'s100',title:'100 занятий',desc:'Провести 100 занятий',unlocked:count>=100},
     {id:'s200',title:'200 занятий',desc:'Провести 200 занятий',unlocked:count>=200},
     {id:'st3',title:'Серия: 3 дня',desc:'Заниматься 3 дня подряд',unlocked:st.longest>=3},
     {id:'st7',title:'Серия: 7 дней',desc:'Заниматься 7 дней подряд',unlocked:st.longest>=7},
     {id:'st14',title:'Серия: 14 дней',desc:'Заниматься 14 дней подряд',unlocked:st.longest>=14},
+    {id:'st30',title:'Серия: 30 дней',desc:'Заниматься 30 дней подряд',unlocked:st.longest>=30},
+    {id:'days10',title:'10 дней занятий',desc:'Заниматься в 10 разных днях',unlocked:activeDays>=10},
+    {id:'days50',title:'50 дней занятий',desc:'Заниматься в 50 разных днях',unlocked:activeDays>=50},
+    {id:'days100',title:'100 дней занятий',desc:'Заниматься в 100 разных днях',unlocked:activeDays>=100},
     {id:'all',title:'Все предметы за день',desc:'Позаниматься по всем предметам в один день',unlocked:allDay},
     {id:'morning',title:'Ранняя пташка',desc:'Занятие до 9:00',unlocked:morning},
+    {id:'evening',title:'Вечернее занятие',desc:'Начать занятие после 20:00',unlocked:evening},
+    {id:'day3',title:'Три часа за день',desc:'Набрать 3 часа занятий за один день',unlocked:maxDayH>=3},
+    {id:'week10',title:'10 часов за неделю',desc:'Набрать 10 часов за одну неделю',unlocked:maxWeekH>=10},
     {id:'week20',title:'Неделя-марафон',desc:'20+ часов за одну неделю',unlocked:maxWeekH>=20}
   ];
 }

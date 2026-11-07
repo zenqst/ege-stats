@@ -332,16 +332,17 @@ export function renderCompare(events){
 export function renderAchievements(events){
   const list=computeAchievements(events);
   const n=list.filter(a=>a.unlocked).length;
-  $('achievementsCard').innerHTML=`
-    <h2>Достижения <span class="ach-count">${n} / ${list.length}</span></h2>
-    <div class="ach-grid">
-      ${list.map(a=>`
+  const item=a=>`
         <div class="ach ${a.unlocked?'on':''}" title="${esc(a.desc)}">
           <div class="ach-ic">${a.unlocked?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 3.2 3.9M17 6h3v2a4 4 0 0 1-3.2 3.9"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>'}</div>
           <div class="ach-title">${esc(a.title)}</div>
           <div class="ach-desc">${esc(a.desc)}</div>
-        </div>`).join('')}
-    </div>`;
+        </div>`;
+  const shown=[...list].sort((a,b)=>Number(b.unlocked)-Number(a.unlocked));
+  $('achievementsCard').innerHTML=`
+    <h2>Достижения <span class="ach-count">${n} / ${list.length}</span></h2>
+    <div class="ach-grid">${shown.slice(0,8).map(item).join('')}</div>
+    ${shown.length>8?`<details class="ach-more"><summary>Все достижения (${shown.length})</summary><div class="ach-grid">${shown.slice(8).map(item).join('')}</div></details>`:''}`;
 }
 
 export function renderChart(stats){
