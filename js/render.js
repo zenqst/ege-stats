@@ -5,6 +5,10 @@ import { computeStreaks, heatmapCells, weekdayStats, computeComparison, computeA
 
 export function setLoading(isLoading,text){
   state.loading=isLoading;
+  const stats=$('statsArea'), skeleton=$('statsSkeleton');
+  if(isLoading && !stats.dataset.ready){ stats.classList.add('hidden'); $('emptyState').classList.add('hidden'); skeleton.classList.remove('hidden'); }
+  if(!isLoading) skeleton.classList.add('hidden');
+  $('appView').setAttribute('aria-busy',String(isLoading));
   $('refreshBtn').disabled=isLoading;
   $('calendarSelect').disabled=isLoading;
   $('loadStatus').innerHTML=isLoading
@@ -165,6 +169,7 @@ const studyPhrases=['Каждое занятие имеет значение','�
 const phraseDay=Math.floor(Date.now()/86400000);
 
 export function renderAll(stats,parsed){
+  $('statsArea').dataset.ready='true';
   const empty=stats.count===0;
   $('statsArea').classList.toggle('hidden',empty);
   $('emptyState').classList.toggle('hidden',!empty);

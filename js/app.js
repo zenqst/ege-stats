@@ -518,7 +518,7 @@ async function restoreSession(){
   const ok=await probeStorage();
   if(!ok)envWarn.classList.remove('hidden');
   updateHeader();
-  showView('setup');
-  await restoreSession();
+  const restored=await restoreSession();
+  if(!restored) showView('setup');
   console.log('✓ ЕГЭ-Трекер готов: OAuth Google + iCal + демо + настройки');
-})();
+})().catch(err=>{ console.error(err); showView('setup'); updateHeader(); }).finally(()=>document.documentElement.classList.remove('app-booting'));

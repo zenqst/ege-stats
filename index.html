@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>document.documentElement.classList.add("app-booting")</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EGE dashboard by zenqst — учёт времени подготовки к ЕГЭ</title>
@@ -43,6 +44,9 @@
 </header>
 
 <main>
+  <div class="startup-skeleton" role="status" aria-label="Загрузка приложения">
+    <span class="sr-only">Загрузка приложения</span><div class="sk-line sk-title"></div><div class="sk-line sk-subtitle"></div><div class="sk-start-panel"></div>
+  </div>
 
   <!-- ======== SETUP ======== -->
   <section id="connectView">
@@ -137,7 +141,10 @@
 
     </div>
 
-    <div id="statsArea">
+    <div id="statsSkeleton" class="stats-skeleton hidden" role="status" aria-label="Загрузка статистики">
+      <span class="sr-only">Загрузка статистики</span><div class="sk-hero"><div><div class="sk-line sk-short"></div><div class="sk-line sk-hero-title"></div><div class="sk-line sk-hero-number"></div></div><div class="sk-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="sk-summary"><i></i><i></i><i></i></div>
+    </div>
+    <div id="statsArea" class="hidden">
       <section class="study-hero" aria-labelledby="studyHeroTitle">
         <div class="study-hero-copy"><p class="study-eyebrow">Ваша подготовка</p><h2 id="studyHeroTitle">Каждое занятие<br>имеет значение</h2><div class="study-total" id="heroTotal"></div><p class="study-total-label">подготовки за всё время</p></div>
         <div class="study-hero-chart"><div class="study-chart-header"><span>Время по неделям</span><span id="heroWeeksLabel"></span></div><div id="heroWeeks" class="study-weeks"></div><div class="study-chart-caption">Чем выше столбец, тем больше времени вы занимались</div></div>
