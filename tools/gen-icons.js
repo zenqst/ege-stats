@@ -1,7 +1,4 @@
-/* Генератор PNG-иконок приложения (без внешних зависимостей).
-   Геометрия повторяет favicon-SVG: тёмный скруглённый квадрат 32x32 (rx=8)
-   и три столбика, выровненных по низу: красный x=6 y=14 h=12, синий x=13 y=9 h=17,
-   зелёный x=20 y=5 h=21 (ширина 5, rx=2). Со сглаживанием (суперсэмплинг). */
+/* Generate matching app icons from the stepped study-progress mark. */
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -61,17 +58,17 @@ function inRounded(x, y, l, t, r, b, rad) {
 function genIcon(size, maskable) {
   const SUB = 4;
   const px = new Uint8Array(size * size * 4);
-  const bg = [24, 26, 32];
+  const bg = [36, 59, 50];
   const bars = [
-    { l: 6, t: 14, w: 5, h: 12, c: [240, 83, 79] },
-    { l: 13, t: 9, w: 5, h: 17, c: [45, 108, 223] },
-    { l: 20, t: 5, w: 5, h: 21, c: [23, 178, 106] }
+    { l: 6, t: 18, w: 5, h: 8, c: [247, 246, 236] },
+    { l: 13, t: 12, w: 5, h: 14, c: [247, 246, 236] },
+    { l: 20, t: 6, w: 5, h: 20, c: [247, 246, 236] }
   ];
   const S = size / 32;
   const radius = (maskable ? 0 : 8) * S;
   const k = maskable ? 0.78 : 1; // для maskable содержимое в безопасной зоне
   const sc = (v) => 16 + (v - 16) * k;
-  const barR = 2 * k;
+  const barR = 0;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

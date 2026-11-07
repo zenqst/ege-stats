@@ -501,3 +501,10 @@ main{padding-top:40px}
 .settings-actions{border-top:1px solid var(--line)}
 @media(max-width:1024px) and (min-width:640px){.entry-card{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:20px 24px}.entry-card:last-child{border-bottom:0}.entry-card:first-child{padding-left:24px}}
 @media(max-width:639px){.entry-card,.entry-card:first-child{padding:16px 12px}.dashboard-heading{align-items:start;flex-direction:column;gap:16px}.dashboard-heading h1{font-size:30px}.dashboard-heading .load-status{margin:0}.ical-panel{padding:20px}.ical-panel .btn-row .btn{flex:1 1 100%}.subject-row{padding:20px 0}#appView .toolbar{padding:16px}.settings-card>h2{margin-top:32px!important}}
+/* One stepped mark across the header, favicon and installed app. */
+.brand-mark{gap:3px;height:20px;align-items:flex-end}
+.brand-mark i{width:4px;border-radius:0;background:var(--ink)!important}
+.brand-mark i:nth-child(1){height:8px}.brand-mark i:nth-child(2){height:14px}.brand-mark i:nth-child(3){height:20px}
+.entry-card{color:var(--ink)}
+.entry-card .entry-ic{color:var(--muted)}
+.status-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}

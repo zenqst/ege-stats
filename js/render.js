@@ -9,7 +9,7 @@ export function setLoading(isLoading,text){
   $('calendarSelect').disabled=isLoading;
   $('loadStatus').innerHTML=isLoading
     ?`<span class="spinner"></span><span>${esc(text||'Загрузка…')}</span>`
-    :(text?`<span>✓ ${esc(text)}</span>`:'');
+    :(text?`<svg class="status-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>${esc(text)}</span>`:'');
 }
 
 export function showView(v){
