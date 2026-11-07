@@ -472,3 +472,32 @@ main{padding-top:40px}
 @media(max-width:700px){.dynamics-heading{margin-top:40px}.dynamics-heading h2{font-size:21px}.dynamics-panel{padding:20px}.dynamics-chart,.dynamics-streak,.dynamics-compare,.dynamics-weekdays,.dynamics-highlights{grid-column:1/-1}.dynamics-chart .chart-wrap{height:220px}.dynamics-streak .streak-stat b{font-size:25px}}
 
 .dynamics-weekdays .wd-val{width:80px;white-space:nowrap}
+/* Connection choices and controls align with the dashboard's ruled layout. */
+.entry-card:first-child{padding-left:24px}
+.entry-card:focus-visible{outline-offset:-3px}
+.dashboard-heading{align-items:end;margin:8px 0 28px!important}
+.dashboard-heading .dashboard-kicker{font-size:12px;color:var(--muted);margin:0 0 16px}
+.dashboard-heading h1{font-size:clamp(32px,3vw,44px);letter-spacing:-.035em}
+.dashboard-heading .load-status{margin:0;padding:0}
+#appView .toolbar{background:var(--card);border:1px solid var(--line);padding:16px;gap:12px;align-items:end}
+#appView .toolbar .grow{max-width:360px;flex:1}
+#appView .toolbar .btn.small{min-height:40px}
+#appView .toolbar .input{min-height:40px;padding:10px 36px 10px 12px}
+.ical-panel{background:var(--card);border:1px solid var(--line);padding:28px;margin-top:24px}
+.ical-intro{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}
+.ical-intro h3{font-weight:600;font-size:16px}
+.ical-intro p{font-size:13px;color:var(--muted);margin-top:8px}
+.ical-panel .btn-row{justify-content:flex-start}.ical-panel .btn-row .btn{flex:0 1 auto}
+.settings-heading{align-items:end}
+.settings-card>h2{margin-top:40px!important;padding-top:24px;border-top:1px solid var(--line)}
+.settings-card>h2:first-of-type{border-top:0;margin-top:0!important;padding-top:0}
+.settings-card>.lead{max-width:680px}
+.subject-row{background:transparent;border:0;border-top:1px solid var(--line);padding:20px 0;margin:0;column-gap:12px}
+.subject-row:last-child{border-bottom:1px solid var(--line)}
+.subject-filters{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.subject-filters summary{font-size:12px;color:var(--muted);cursor:pointer;width:max-content;max-width:100%}
+.subject-filters[open] summary{color:var(--ink);margin-bottom:8px}
+.add-subject-btn{margin-top:16px}
+.settings-actions{border-top:1px solid var(--line)}
+@media(max-width:1024px) and (min-width:640px){.entry-card{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:20px 24px}.entry-card:last-child{border-bottom:0}.entry-card:first-child{padding-left:24px}}
+@media(max-width:639px){.entry-card,.entry-card:first-child{padding:16px 12px}.dashboard-heading{align-items:start;flex-direction:column;gap:16px}.dashboard-heading h1{font-size:30px}.dashboard-heading .load-status{margin:0}.ical-panel{padding:20px}.ical-panel .btn-row .btn{flex:1 1 100%}.subject-row{padding:20px 0}#appView .toolbar{padding:16px}.settings-card>h2{margin-top:32px!important}}

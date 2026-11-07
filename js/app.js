@@ -287,14 +287,7 @@ async function signInWithGoogle(){
   signInBtn.disabled=true;
   signInLabel.textContent='Проверяем среду…';
   try{
-    const storageOk=await probeStorage();
-    if(!storageOk){
-      envWarn.classList.remove('hidden');
-      toast(ENV_BLOCKED_MSG);
-      return;
-    }
-    signInLabel.textContent='Подключаем…';
-    try{ state.accessToken=await requestToken(false); }catch(e){ state.accessToken=await requestToken(true); }
+    state.accessToken=await requestToken(false);
     store.set('ege_access_token',state.accessToken);
     const info=await fetchUserInfo();
     if(info){renderUser(info);store.set('ege_user',JSON.stringify(info));}
@@ -485,7 +478,7 @@ async function restoreSession(){
   const tok=store.get('ege_access_token');
   if(!tok)return false;
   const exp=parseInt(store.get('ege_access_token_exp')||'0',10);
-  if(!exp||Date.now()>exp-60000)return false;
+  if(!exp||Date.now()>exp-60000){ store.del('ege_access_token'); store.del('ege_access_token_exp'); return false; }
   state.accessToken=tok;
   try{
     const info=await fetchUserInfo();

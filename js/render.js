@@ -136,8 +136,8 @@ export function renderSubjectsList(){
         <label class="subject-field subject-goal"><span>Цель, ч / нед</span><input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю"></label>
         <label class="subject-enabled"><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
         <button class="del-btn" data-del="${i}" type="button" title="Удалить">✕</button>
-        <div class="color-pick">${swatches}</div>
-        <div class="cal-pick">${calChips}</div>
+        <details class="subject-filters"><summary>Календари и цвета событий</summary><div class="color-pick">${swatches}</div>
+        <div class="cal-pick">${calChips}</div></details>
       </div>`;
   }).join('');
 }

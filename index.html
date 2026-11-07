@@ -82,6 +82,7 @@
       </div>
 
       <div class="ical-panel hidden" id="icalPanel">
+        <div class="ical-intro"><h3>Подключить календарь</h3><p>Добавьте ссылку iCal или загрузите файл .ics</p></div>
         <div class="form-grid">
           <div>
             <label class="field-label" for="calNameInput">Название</label>
@@ -115,7 +116,7 @@
 
   <!-- ======== APP ======== -->
   <section id="appView" class="hidden">
-    <div class="page-heading"><div><h1>Статистика занятий</h1><p>Время, предметы и регулярность подготовки</p></div></div>
+    <div class="page-heading dashboard-heading"><div><p class="dashboard-kicker">EGE dashboard / Обзор</p><h1>Ваша подготовка</h1><p>Время, предметы и регулярность занятий</p></div><div class="load-status" id="loadStatus" role="status"></div></div>
     <div class="toolbar">
       <div class="grow">
         <label class="field-label" for="calendarSelect">Календарь</label>
@@ -133,7 +134,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Обновить
       </button>
-      <div class="load-status" id="loadStatus"></div>
+
     </div>
 
     <div id="statsArea">

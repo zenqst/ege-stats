@@ -36,7 +36,7 @@ export function requestToken(interactive){
       callback:r=>{
         if(settled)return; settled=true;
         if(r&&r.access_token){
-          try{ store.set('ege_access_token_exp',String(Date.now()+((r.expires_in||3600)*1000))); }catch(e){}
+          try{ store.set('ege_access_token',r.access_token); store.set('ege_access_token_exp',String(Date.now()+((r.expires_in||3600)*1000))); }catch(e){}
           resolve(r.access_token);
         }else reject(r||new Error('нет токена'));
       },
