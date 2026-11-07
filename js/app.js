@@ -413,6 +413,7 @@ function bindSettingsEvents(){
     showView(state.mode==='none'?'setup':'app'); updateHeader();
     if(state.mode!=='none') loadStats();
   });
+  $('settingsBackBtn').addEventListener('click',()=>$('closeSettingsBtn').click());
   $('resetSettingsBtn').addEventListener('click',()=>{
     if(!confirm('Сбросить все настройки к значениям по умолчанию?')) return;
     state.SETTINGS=defaultSettings(); saveSettings();

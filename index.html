@@ -115,15 +115,12 @@
 
   <!-- ======== APP ======== -->
   <section id="appView" class="hidden">
+    <div class="page-heading"><div><h1>Статистика занятий</h1><p>Время, предметы и регулярность подготовки</p></div></div>
     <div class="toolbar">
       <div class="grow">
         <label class="field-label" for="calendarSelect">Календарь</label>
         <select class="input" id="calendarSelect"></select>
       </div>
-      <div class="period-control"><span class="field-label">Период сравнения</span><div class="seg" id="periodSeg" role="group" aria-label="Период сравнения">
-        <button type="button" data-p="week" class="on" aria-pressed="true">Неделя</button>
-        <button type="button" data-p="month" aria-pressed="false">Месяц</button>
-      </div></div>
       <button class="btn ghost small" id="manageBtn" type="button" style="margin-bottom:1px">Подключения</button>
       <div class="export-wrap">
         <button class="btn ghost small" id="exportBtn" type="button" style="margin-bottom:1px">Экспорт</button>
@@ -140,8 +137,11 @@
     </div>
 
     <div id="statsArea">
+      <h2 class="section-heading">Общие итоги</h2>
       <div class="summary-grid" id="summaryGrid"></div>
+      <h2 class="section-heading">По предметам</h2>
       <div class="cat-grid" id="catGrid"></div>
+      <h2 class="section-heading">Динамика и регулярность</h2>
       <div class="grid-2">
         <div class="card">
           <h2>Часы по неделям <span id="chartPeriodLabel" style="font-weight:500;color:var(--muted);font-size:12px"></span></h2>
@@ -151,7 +151,11 @@
           <h2>Итоги</h2>
           <div id="highlights" style="display:flex;flex-direction:column;gap:14px;font-size:14px"></div>
           <div class="compare-block">
-            <div class="compare-head">Сравнение с прошлым периодом</div>
+            <div class="compare-header"><div class="compare-head">Сравнение с прошлым периодом</div>      <div class="period-control"><span class="field-label">Период сравнения</span><div class="seg" id="periodSeg" role="group" aria-label="Период сравнения">
+        <button type="button" data-p="week" class="on" aria-pressed="true">Неделя</button>
+        <button type="button" data-p="month" aria-pressed="false">Месяц</button>
+      </div></div>
+</div>
             <div id="compareBody"></div>
           </div>
         </div>
@@ -178,9 +182,10 @@
   <!-- ======== SETTINGS ======== -->
   <section id="settingsView" class="hidden">
     <div class="settings-card">
+      <div class="page-heading settings-heading"><div><h1>Настройки</h1><p>Изменения сохраняются автоматически</p></div><button class="btn ghost small" id="settingsBackBtn" type="button">Назад</button></div>
       <h2>Настройки предметов</h2>
       <p class="lead" style="color:var(--muted);font-size:14px;line-height:1.6;margin-top:-12px;margin-bottom:18px">
-        Задайте предметы, по которым считаете время. Событие относится к предмету, если совпал префикс (режим «префикс / содержит / regex»), назначенный цвет календаря — и если оно из разрешённого календаря (пустой список = все календари).
+        Задайте название предмета и текст для поиска в событиях. Также можно выбрать цвета событий и ограничить поиск календарями. Если календари не выбраны, проверяются все.
       </p>
       <div id="subjectsList"></div>
       <button class="btn ghost small add-subject-btn" id="addSubjectBtn" type="button">+ Добавить предмет</button>

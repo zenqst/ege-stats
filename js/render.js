@@ -122,10 +122,10 @@ export function renderSubjectsList(){
     const presets=allPresets.map(c=>`<button type="button" class="csw" data-hex="${c}" style="background:${c}" title="${c}"></button>`).join('');
     return `
       <div class="subject-row" data-idx="${i}">
-        <input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета">
-        <input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="${hint.ph}" title="${hint.tt}">
-        <select class="match-sel" data-field="match" title="Как сопоставлять префиксы">${modeOpt}</select>
-        <div class="cbtn">
+        <label class="subject-field subject-name"><span>Предмет</span><input type="text" data-field="name" value="${esc(s.name)}" placeholder="Название" title="Название предмета"></label>
+        <label class="subject-field subject-prefix"><span>Текст события</span><input type="text" data-field="prefixes" value="${esc(s.prefixes.join(', '))}" placeholder="${hint.ph}" title="${hint.tt}"></label>
+        <label class="subject-field subject-match"><span>Способ поиска</span><select class="match-sel" data-field="match" title="Как сопоставлять префиксы">${modeOpt}</select></label>
+        <div class="cbtn"><span class="subject-field-label">Цвет</span>
           <button type="button" class="color-btn" style="background:${esc(s.color)}" title="Цвет предмета"></button>
           <div class="color-pop hidden">
             <div class="color-presets">${presets}</div>
@@ -133,8 +133,8 @@ export function renderSubjectsList(){
             <input type="color" class="color-native" data-field="color" value="${esc(s.color)}">
           </div>
         </div>
-        <input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю">
-        <label><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
+        <label class="subject-field subject-goal"><span>Цель, ч / нед</span><input type="number" data-field="goal" value="${s.goalHoursPerWeek}" min="0" step="0.5" title="Цель часов в неделю"></label>
+        <label class="subject-enabled"><input type="checkbox" data-field="enabled" ${s.enabled?'checked':''}> Вкл.</label>
         <button class="del-btn" data-del="${i}" type="button" title="Удалить">✕</button>
         <div class="color-pick">${swatches}</div>
         <div class="cal-pick">${calChips}</div>
@@ -334,7 +334,12 @@ export function renderAchievements(events){
 }
 
 export function renderChart(stats){
-  if(!window.Chart)return;
+  if(!window.Chart){
+    const canvas=$('weekChart');
+    canvas.parentElement.setAttribute('data-unavailable','\u0413\u0440\u0430\u0444\u0438\u043a \u043d\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b\u0441\u044f. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043a \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0443.');
+    return;
+  }
+  $('weekChart').parentElement.removeAttribute('data-unavailable');
   try{
     if(state.chartInstance)state.chartInstance.destroy();
     const tv=themeVars();
