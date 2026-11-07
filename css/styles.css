@@ -545,3 +545,23 @@ main{padding-top:40px}
 .sk-summary i{height:80px;background:var(--soft)}
 @media(max-width:639px){.startup-skeleton{margin:24px auto}.sk-hero{grid-template-columns:1fr}.sk-hero>div:first-child{padding:24px;border-right:0;border-bottom:1px solid rgba(255,255,255,.15)}.sk-hero-title{height:52px;margin-top:24px}.sk-hero-number{margin-top:32px}.sk-bars{height:180px;padding:24px}.sk-summary{gap:8px}}
 .ach-more{margin-top:20px}.ach-more summary{cursor:pointer;color:var(--muted);font-size:13px;width:max-content}.ach-more summary:hover{color:var(--ink)}.ach-more .ach-grid{margin-top:16px}
+/* Achievement levels use both a label and a distinct, restrained visual treatment. */
+.ach-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ach,.ach.on{opacity:1;min-height:180px;padding:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:0}
+.ach.tier-standard{--ach-accent:#687b70;--ach-tint:var(--soft)}
+.ach.tier-advanced{--ach-accent:#886339;--ach-tint:#f3ebe0}
+.ach.tier-rare{--ach-accent:#52669a;--ach-tint:#e9edf6}
+html[data-theme="dark"] .ach.tier-advanced{--ach-accent:#d3ae7e;--ach-tint:#3b3024}
+html[data-theme="dark"] .ach.tier-rare{--ach-accent:#afbee7;--ach-tint:#303849}
+.ach-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ach-tier{font-size:11px;font-weight:500;color:var(--ach-accent)}
+.ach-symbol{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--ach-tint);color:var(--ach-accent);font-size:11px;font-weight:600}
+.ach-title{font-size:14px;font-weight:600;line-height:1.35}
+.ach-desc{font-size:12px;line-height:1.4;margin-top:6px;color:var(--muted)}
+.ach-progress{margin-top:auto;padding-top:20px}
+.ach-progress-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.ach-progress-track{height:4px;margin-top:8px;background:var(--soft)}
+.ach-progress-track i{display:block;height:100%;background:var(--ach-accent)}
+.ach.tier-rare{border-top:2px solid var(--ach-accent)}
+.ach.tier-advanced{border-top:2px solid var(--ach-accent)}
+@media(max-width:480px){.ach-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ach,.ach.on{min-height:180px;padding:12px}}

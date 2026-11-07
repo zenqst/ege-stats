@@ -332,12 +332,16 @@ export function renderCompare(events){
 export function renderAchievements(events){
   const list=computeAchievements(events);
   const n=list.filter(a=>a.unlocked).length;
-  const item=a=>`
-        <div class="ach ${a.unlocked?'on':''}" title="${esc(a.desc)}">
-          <div class="ach-ic">${a.unlocked?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 3.2 3.9M17 6h3v2a4 4 0 0 1-3.2 3.9"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>'}</div>
-          <div class="ach-title">${esc(a.title)}</div>
-          <div class="ach-desc">${esc(a.desc)}</div>
-        </div>`;
+  const tierNames={standard:'\u0411\u0430\u0437\u043e\u0432\u043e\u0435',advanced:'\u0421\u043b\u043e\u0436\u043d\u043e\u0435',rare:'\u0420\u0435\u0434\u043a\u043e\u0435'};
+  const item=a=>{
+    const percent=a.unlocked?100:Math.floor(Math.max(0,Math.min(1,a.current/a.target))*100);
+    const amount=Number.isInteger(a.current)?String(a.current):String(Math.floor(a.current*10)/10).replace('.',',');
+    return `<div class="ach tier-${a.tier} ${a.unlocked?'on':''}">
+      <div class="ach-top"><span class="ach-tier">${tierNames[a.tier]}</span><span class="ach-symbol" aria-hidden="true">${a.tier==='rare'?'III':a.tier==='advanced'?'II':'I'}</span></div>
+      <div class="ach-title">${esc(a.title)}</div><div class="ach-desc">${esc(a.desc)}</div>
+      <div class="ach-progress"><div class="ach-progress-meta"><span>${a.unlocked?'\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e':'\u041f\u0440\u043e\u0433\u0440\u0435\u0441\u0441'}</span><span>${amount} / ${a.target}</span></div><div class="ach-progress-track" role="progressbar" aria-label="${esc(a.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div></div>
+    </div>`;
+  };
   const shown=[...list].sort((a,b)=>Number(a.unlocked)-Number(b.unlocked));
   $('achievementsCard').innerHTML=`
     <h2>Достижения <span class="ach-count">${n} / ${list.length}</span></h2>

@@ -164,7 +164,7 @@ export function computeAchievements(events){
   const focusedDays=[...dailyHours.values()].filter(hours=>hours>=2).length;
   const subjects50=[...subjectHours.values()].filter(hours=>hours>=50).length;
   const evening=events.some(ev=>new Date(ev.start).getHours()>=20);
-  return [
+  const achievements = [
     {id:'first',title:'Первый шаг',desc:'Провести первое занятие',unlocked:count>=1},
     {id:'h10',title:'Первые 10 часов',desc:'Суммарно 10 часов занятий',unlocked:totalH>=10},
     {id:'h25',title:'25 часов',desc:'Суммарно 25 часов занятий',unlocked:totalH>=25},
@@ -204,6 +204,21 @@ export function computeAchievements(events){
     {id:'week30',title:'30 часов за неделю',desc:'Набрать 30 часов за одну неделю',unlocked:maxWeekH>=30},
     {id:'week20',title:'Неделя-марафон',desc:'20+ часов за одну неделю',unlocked:maxWeekH>=20}
   ];
+  const metrics={
+    first:[count,1], h10:[totalH,10], h25:[totalH,25], h50:[totalH,50], h100:[totalH,100], h250:[totalH,250], h500:[totalH,500], h1000:[totalH,1000], h2000:[totalH,2000],
+    s10:[count,10], s25:[count,25], s50:[count,50], s100:[count,100], s200:[count,200], s500:[count,500], s1000:[count,1000],
+    st3:[st.longest,3], st7:[st.longest,7], st14:[st.longest,14], st30:[st.longest,30], st60:[st.longest,60], st100:[st.longest,100],
+    days10:[activeDays,10], days50:[activeDays,50], days100:[activeDays,100], days250:[activeDays,250], days365:[activeDays,365],
+    weeks50:[activeWeeks,50], months12:[months.size,12], focused50:[focusedDays,50], subjects50:[subjects50,3],
+    all:[enabled.size?Math.max(0,...Object.values(byDay).map(set=>[...enabled].filter(id=>set.has(id)).length)):0,Math.max(1,enabled.size)],
+    morning:[Number(morning),1], evening:[Number(evening),1], day3:[maxDayH,3], week10:[maxWeekH,10], week20:[maxWeekH,20], week30:[maxWeekH,30]
+  };
+  const rare=new Set(['h1000','h2000','s1000','st60','st100','days365','weeks50','months12','focused50']);
+  const advanced=new Set(['h250','h500','s200','s500','st14','st30','days100','days250','subjects50','all','week20','week30']);
+  return achievements.map(a=>{
+    const [current,target]=metrics[a.id];
+    return {...a,current:Math.min(current,target),target,tier:rare.has(a.id)?'rare':advanced.has(a.id)?'advanced':'standard'};
+  });
 }
 
 /* ================= демо ================= */
