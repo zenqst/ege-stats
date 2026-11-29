@@ -1,4 +1,10 @@
 # Logs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 logs
 *.log
 npm-debug.log*
